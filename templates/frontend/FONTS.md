@@ -47,6 +47,8 @@ A weight tier only exists where a real font face renders it.
 - Ship only the weights the tiers use. A request for a lighter weight then lands on the lightest tier, so the font supply itself keeps text from going thinner.
 - Traditional Chinese, whatever its locale tag (`zh-Hant`, `zh-TW`, `zh-HK`), uses the Hong Kong regional faces (`Noto Sans HK`, `Noto Serif HK`), not TC, for the Hong Kong and Macau feel of their glyph forms.
 - System faces in the Traditional Chinese stack lead with their Hong Kong cut too (PingFang HK on Apple; Noto Sans CJK's HK cut before its TC cut on Android / Linux); a stack that mixes regions can draw the same character in two forms on one page. On Windows the Traditional Chinese system sans is JhengHei, which has Taiwan forms; where the table above gives a tier to JhengHei, those forms are accepted.
+- A display or serif face that lacks a script the product ships (for example Cyrillic) gets one named fallback face for that script, loaded only for that locale. TODO: each gap and its face.
+- Korean uses KR-cut faces only, and Japanese JP-cut faces only: the same code point has different glyph forms per region, and another region's Han characters must not show up in Korean or Japanese text.
 
 ## 4. Sizes
 
@@ -54,6 +56,11 @@ Applies to sizes you add or change; existing sizes are fixed when touched, not s
 
 1. TODO: the size scale.
 2. A role's size on phones is never larger than on desktop. A phone is held closer, so the same CSS pixel already looks bigger.
+
+## 6. Line breaking
+
+- Korean: `word-break: keep-all` on all text. Korean breaks at spaces, and the default breaks words between syllables.
+- Japanese: `word-break: auto-phrase`, never `keep-all`. Japanese has no spaces, so `keep-all` keeps a whole sentence on one line. `auto-phrase` takes effect only on text whose `lang` is Japanese; browsers without it break as normal.
 
 ## 5. Review criteria
 
