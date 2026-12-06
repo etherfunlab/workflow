@@ -113,7 +113,7 @@ Readers see glyphs, not boxes. A pill with a background has its text one horizon
 
 Two texts of equal rank on one row (a price and a button label) use the same size and line height, each centered in boxes of equal height, so their ink lines meet by construction.
 
-When a smaller mark (a count, a unit, a badge) shares a line with larger text, baseline alignment makes the mark look low. Align them with `inline-flex` and `align-items: center`. Do not switch the row to `items-baseline` either: an inline-block with `truncate` (`overflow: hidden`) takes its bottom edge as its baseline and pulls the whole row off. `text-box: trim-both text` trims the line box to the font's ascent and descent, which brings the box center close to the ink center; check it with the fonts you ship. Use the `text` edge, not `cap alphabetic`: CJK ink extends past the cap and alphabetic lines, so under `overflow: hidden` (truncation) the trimmed box cuts strokes off. Never fix it with `top: -1px`: the offset depends on font metrics and breaks with the next size or locale. Never enlarge the small text to align it; the size difference is hierarchy (`FONTS.md` §2).
+When a smaller mark (a count, a unit, a badge) shares a line with larger text, baseline alignment makes the mark look low. Align them with `inline-flex` and `align-items: center`. Do not switch the row to `items-baseline` either: an element with `truncate` (`overflow: hidden`) on the row can take its bottom edge as its baseline and pull the whole row off. `text-box: trim-both text` trims the line box to the font's ascent and descent, which brings the box center close to the ink center; check it with the fonts you ship. Use the `text` edge, not `cap alphabetic`: CJK ink extends past the cap and alphabetic lines, so under `overflow: hidden` (truncation) the trimmed box cuts strokes off. Never fix it with `top: -1px`: the offset depends on font metrics and breaks with the next size or locale. Never enlarge the small text to align it; the size difference is hierarchy (`FONTS.md` §2).
 
 ### 6.4 Review criteria
 
@@ -129,7 +129,7 @@ When a smaller mark (a count, a unit, a badge) shares a line with larger text, b
 
 - TODO: durations and easing tokens.
 - Movement (translate, scale and rotate, in transitions and animations alike) is enabled only inside `prefers-reduced-motion: no-preference`. The default state is still, or a cross-fade, so reduced motion needs no override. A transform that positions something at rest is not movement.
-- Entrance motion plays on the first screen only, and once.
+- Entrance motion of page content plays on the first screen of a page load, once. Overlays keep their own enter recipe (§2).
 - A state that toggles (selected, current page) never changes width; see `FONTS.md` §2.
 
 ## 8. Verification matrix
@@ -137,7 +137,7 @@ When a smaller mark (a count, a unit, a badge) shares a line with larger text, b
 A changed page is done when it passes every cell of TODO: the zones from §5 × the themes. Also check:
 
 - TODO: mobile browser chrome (status bar and URL bar colors) on the target devices;
-- nothing moves under reduced motion.
+- no movement under reduced motion (§7).
 
 ## 9. Spacing
 
@@ -148,13 +148,13 @@ A changed page is done when it passes every cell of TODO: the zones from §5 × 
 
 ## 10. Document structure
 
-- Every route view has exactly one `<main>` and one `<h1>`; the `<h1>` may be visible to screen readers only. A shell mounted by a layout does not add a `<main>` of its own.
+- Every rendered page has exactly one `<main>` and one `<h1>`, whichever layout or view supplies them; the `<h1>` may be visible to screen readers only.
 - Headings get balanced wrapping from one base-layer rule; call sites do not write `text-balance`.
 - Truncation is done in CSS only, and the full text stays in the DOM. Truncated text has a way to reveal it that keyboard and touch can both reach; a `title` alone does not count.
 
 ## 11. From approved design to code
 
-A newly designed UI goes past the frontend-design skill after its design is approved and before any code: run the spec through it, revise the spec by its findings, then build. The approved design settles the layout; this pass takes the template feel out of type, spacing and detail. Changing one or two spots of an existing screen is not a new design.
+A newly designed UI goes past the frontend-design skill after its design is approved and before any code: run the spec through it, revise the spec by its findings, then build. The approved design settles the layout; this pass takes the template feel out of type, spacing and detail. A revision that changes the approved look goes back for a yes before code. Where the skill is not installed, say so and build from the approved spec. Changing one or two spots of an existing screen is not a new design.
 
 ---
 
