@@ -7,9 +7,9 @@
 ## 0. Quick checklist (tick each in review)
 
 1. A new key lands in every TODO: required locale in the same PR (§1).
-2. One form of address per language, used everywhere (§3).
+2. One form of address per language, used everywhere but the named exceptions (§3).
 3. In CJK copy, a comma or period next to a CJK character is full-width (machine gate).
-4. `{token}`, plural branches and Markdown structure match the source exactly (§7).
+4. `{token}` and Markdown structure match the source exactly; plural branches follow the target language's plural rule (§7).
 5. Neither key names nor copy carry internal meaning: no HTTP status, no backend or vendor names (§2, §4).
 6. An error message follows the one pattern and gives a way to recover (§5).
 7. TODO: product checks, one line each.
@@ -39,12 +39,13 @@ TODO: the locales, the default locale and the URL strategy (for example a prefix
 **TODO: each source language**
 
 - TODO: register, sentence or title case, how terse.
-- One form of address per language, including serious screens (payment, legal, delete confirmations). TODO: which form, and any named exception.
+- One form of address per language, including serious screens (payment, legal, delete confirmations). TODO: which form, and any named exception (for example the body of the Terms of Service in the formal form, vous, usted or Sie, while the Privacy Policy follows the product).
 - CJK punctuation is full-width next to CJK characters.
+- A `{token}` that inserts a name or another word is set off from Han characters and kana by a half-width space (`答应 {name}`, `{name} にキス`): names are often not Chinese or Japanese and would run into the text. A token for a counter word (个, 枚) sits against its number with no space (`1{unit}`).
 
 **Translated languages**
 
-- TODO: per-language form of address where the language has more than one.
+- Form of address and every other per-language rule, for source and translated languages alike: §9.
 
 ## 4. Glossary
 
@@ -93,7 +94,7 @@ Paste these into every translation prompt verbatim.
 
 1. Do not change, add, remove or reorder keys.
 2. Keep `{name}`, `{count}` and linked messages (`@:key`) exactly as they are.
-3. Keep the number and position of plural branches (`|`) and translate each branch on its own. When the branches cannot carry the target language's plural forms, write the second branch in a form that does not depend on the count (`Photos: {n}`).
+3. Plural branches (`|`) follow the target language's plural rule as registered in the i18n setup, not the source's: write each of the target's branches for the counts that select it. A language with more forms than the source either has its rule registered and gets every branch (Russian: one / few / many, three branches), or the line is rewritten in a form that does not depend on the count (`Photos: {n}`). A language without plurals (Chinese, Japanese, Korean) writes one branch. When branches merge or split, every token the source uses still appears in the translation, and none is added.
 4. Keep Markdown (`**bold**`, `` `code` ``, `[label](url)`) and HTML structure; translate text nodes only; never translate URLs or email addresses.
 5. Keep `\n` and escape sequences where they are.
 6. Brand words follow §4.
@@ -109,6 +110,35 @@ Paste these into every translation prompt verbatim.
 | TODO: release check (pre-push or CI on the release branch) | Every locale is complete before release |
 | TODO: token preservation test | `{token}` and linked messages match the source |
 | TODO: copy gates | Banned forms of address, half-width commas next to CJK, ellipses, library syntax traps (§2) |
-| TODO: write-back validator | Ownership of each language, keys exist, tokens and plural branches match, messages compile |
+| TODO: write-back validator | Ownership of each language, keys exist, tokens match the source, plural branches fit the target language's rule, messages compile |
 
 Each gate's check function has a unit test with bypass samples. A gate that only passes because the repo happens to be clean guards nothing.
+
+## 9. Per-language rules
+
+One subsection per language the product ships. Each states its variant and `lang` tag, form of address, the terms kept in their original script, fixed translations, punctuation and glyph forms, plurals, and its script policy where the language has a choice. What is written here applies to every product; each `TODO:` is a product decision.
+
+### ru
+
+- Variant and `lang` tag: TODO (for example ru-RU or ru-BY). Country and place names follow the chosen variant's official usage.
+- Form of address: TODO (for example вы, lowercase).
+- Terms kept in Latin script: TODO (for example AI, not ИИ).
+- ё is written, never replaced by е. Quotation marks are «ёлочки», and „лапки“ inside them.
+- Three plural forms (one / few / many): §7 rule 3.
+
+### ko
+
+- Variant and `lang` tag: TODO (for example ko or ko-CN).
+- Orthography standard: TODO: for example the South Korean standard (한글 맞춤법) or the standard of Korean in China (조선말규범집, 2016 edition). They differ in the initial-sound rule (두음법칙), the medial ㅅ (사이시옷) and spacing; spacing follows the same standard.
+- Hanja: TODO: Hangul only, or mixed script with hanja limited to a list. In mixed script a word is written in hanja only when every character of it is on the list; one character off the list and the whole word is written in Hangul. The list lives in a test fixture, and a test checks every hanja in the copy against it. Written hanja take the Korean standard glyph forms, not the Chinese or Japanese ones.
+- Form of address and speech level: TODO (for example 합니다체).
+- No plural: one branch (§7 rule 3). Where a count needs a word, a counter carries it (`별 {n}개`).
+
+### ja
+
+- Kanji first: Sino-Japanese words (including wasei-kango) and native words that have kanji are written in kanji; characters outside the Jōyō list are written in kana, except in proper names.
+- Technical terms are written under their English names, not transliterated into katakana. Katakana is kept for loanwords that are already established and have no common kanji word.
+- Polite form (です・ます).
+- When a subject cannot be dropped, the word for "you": TODO.
+
+Fixed translations: TODO, one table per language.

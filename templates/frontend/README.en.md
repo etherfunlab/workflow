@@ -9,9 +9,9 @@ A repo template for frontend projects on Vue 3.5+ and Tailwind 4, layered on bas
 | File | Governs |
 |---|---|
 | `DESIGN.md` | The visual constitution: surface levels, the token contract, breakpoints, alignment, motion, the verification matrix, spacing |
-| `FONTS.md` | Font families and supply, weight tiers by role, sizes |
+| `FONTS.md` | Font families and supply, weight tiers by role, sizes, line breaking |
 | `GRID.md` | Container and columns of the public pages (landing, legal, changelog) |
-| `LOCALE.md` | All user-visible copy and the i18n workflow: sources and fallback, key names, tone, glossary, the error pattern, hard constraints for translators, machine gates |
+| `LOCALE.md` | All user-visible copy and the i18n workflow: sources and fallback, key names, tone, glossary, the error pattern, hard constraints for translators, machine gates, per-language rules |
 | `RELEASE.md` | Release notes and versions: what gets an entry, version rules, format, categories, voice |
 | `WRITER.md` | Who drafts each kind of user-visible text, who has the final say, and how each writer is called: interface copy, release notes, legal text, translations; the ground rules all writers share; the legal-text procedure |
 | `AGENTS.md` | Merged into the base AGENTS.md: the six specs join the reading index, plus a "Frontend" section on building and verifying |

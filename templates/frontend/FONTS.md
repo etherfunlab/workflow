@@ -47,6 +47,8 @@ A weight tier only exists where a real font face renders it.
 - Ship only the weights the tiers use. A request for a lighter weight then lands on the lightest tier, so the font supply itself keeps text from going thinner.
 - Traditional Chinese, whatever its locale tag (`zh-Hant`, `zh-TW`, `zh-HK`), uses the Hong Kong regional faces (`Noto Sans HK`, `Noto Serif HK`), not TC, for the Hong Kong and Macau feel of their glyph forms.
 - System faces in the Traditional Chinese stack lead with their Hong Kong cut too (PingFang HK on Apple; Noto Sans CJK's HK cut before its TC cut on Android / Linux); a stack that mixes regions can draw the same character in two forms on one page. On Windows the Traditional Chinese system sans is JhengHei, which has Taiwan forms; where the table above gives a tier to JhengHei, those forms are accepted.
+- A display or serif face that lacks a script the product ships (for example Cyrillic) gets one named fallback face for that script, declared with that script's `unicode-range` so it downloads only when the page has such characters. TODO: each gap and its face.
+- Han characters in Korean text come from KR-cut faces, and in Japanese text from JP-cut faces: the same code point has different glyph forms per region, and another region's forms must not show up in Korean or Japanese text.
 
 ## 4. Sizes
 
@@ -54,6 +56,11 @@ Applies to sizes you add or change; existing sizes are fixed when touched, not s
 
 1. TODO: the size scale.
 2. A role's size on phones is never larger than on desktop. A phone is held closer, so the same CSS pixel already looks bigger.
+
+## 6. Line breaking
+
+- Korean: `word-break: keep-all` on all text, paired with `overflow-wrap: anywhere` so a long word can still break instead of overflowing. Korean breaks at spaces, and the default breaks words between syllables.
+- Japanese: `word-break: auto-phrase`, never `keep-all`. Japanese has no spaces, so under `keep-all` a run of text has no break opportunity until the next punctuation mark. `auto-phrase` needs `lang="ja"` on the text; browsers that lack it ignore the declaration and break as `normal`.
 
 ## 5. Review criteria
 
