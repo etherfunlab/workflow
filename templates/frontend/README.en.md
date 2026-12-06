@@ -8,13 +8,13 @@ A repo template for frontend projects on Vue 3.5+ and Tailwind 4, layered on bas
 
 | File | Governs |
 |---|---|
-| `DESIGN.md` | The visual constitution: surface levels, the token contract, breakpoints, alignment, motion, the verification matrix, spacing |
+| `DESIGN.md` | The visual constitution: surface levels, the token contract, breakpoints, alignment, motion, the verification matrix, spacing, document structure, the pass from approved design to code |
 | `FONTS.md` | Font families and supply, weight tiers by role, sizes, line breaking |
 | `GRID.md` | Container and columns of the public pages (landing, legal, changelog) |
 | `LOCALE.md` | All user-visible copy and the i18n workflow: sources and fallback, key names, tone, glossary, the error pattern, hard constraints for translators, machine gates, per-language rules |
 | `RELEASE.md` | Release notes and versions: what gets an entry, version rules, format, categories, voice |
 | `WRITER.md` | Who drafts each kind of user-visible text, who has the final say, and how each writer is called: interface copy, release notes, legal text, translations; the ground rules all writers share; the legal-text procedure |
-| `AGENTS.md` | Merged into the base AGENTS.md: the six specs join the reading index, plus a "Frontend" section on building and verifying |
+| `AGENTS.md` | Merged into the base AGENTS.md: the six specs join the reading index, plus a "Frontend" section on building, the web platform, accessibility and verifying |
 
 ## Why
 
@@ -36,8 +36,7 @@ The seven files above, at the repo root. In an existing project, a spec file tha
 
 Depends on the [publish module](../../modules/publish/README.en.md): in WRITER.md, Gemini writes the interface copy of new features, through that module's `ui-copy-gemini` skill. When you choose this template, ADOPT adds publish, along with the writing module it depends on.
 
-One third-party skill also goes with it, and this repo does not ship it: ADOPT shows the upstream link and install command and installs it only when you say yes.
+Two third-party skills also go with it, and this repo ships neither: ADOPT shows each upstream link and install command and installs it only when you say yes.
 
-- [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance): current patterns for CSS, HTML and browser APIs, with lightweight fallbacks chosen from Baseline browser-support data, so the agent reaches for native platform features first.
-
-It sends Google anonymous usage data by default, including the search queries the agent writes; set `DISABLE_TELEMETRY=1` in your shell profile to opt out.
+- [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance): current patterns for CSS, HTML and browser APIs, with lightweight fallbacks chosen from Baseline browser-support data, so the agent reaches for native platform features first. It sends Google anonymous usage data by default, including the search queries the agent writes; set `DISABLE_TELEMETRY=1` in your shell profile to opt out.
+- [frontend-design](https://github.com/anthropics/claude-plugins-public/tree/main/plugins/frontend-design): Anthropic's Claude Code plugin for interfaces that avoid the generic AI look; `DESIGN.md` §11 runs the spec through it after a design is approved and before any code. Install it with `/plugin install frontend-design@claude-plugins-official`; other agents copy its `skills/frontend-design/` directory.

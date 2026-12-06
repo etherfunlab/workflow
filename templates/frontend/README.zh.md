@@ -8,13 +8,13 @@ Vue 3.5+ 与 Tailwind 4 前端项目的仓库模板，叠在 base 之上：多�
 
 | 文件 | 管什么 |
 |---|---|
-| `DESIGN.md` | 视觉宪法：表面层级、token 契约、断点、对齐、动效、验证矩阵、间距 |
+| `DESIGN.md` | 视觉宪法：表面层级、token 契约、断点、对齐、动效、验证矩阵、间距、文档结构、定稿到开工 |
 | `FONTS.md` | 字族与字体供给、按角色分的字重档、字号、断行 |
 | `GRID.md` | 门面页（landing、法务、更新日志）的容器与栏 |
 | `LOCALE.md` | 一切用户可见文案与 i18n 工作流：源与 fallback、key 命名、腔调、词汇表、错误句式、给译者的硬约束、机器闸门、各语言细则 |
 | `RELEASE.md` | 更新说明与版本号：哪些改动要写、版本规则、格式、分类、语气 |
 | `WRITER.md` | 每一类用户可见文字由谁起草、谁定稿、怎么调用：界面文案、更新说明、法务正文、各语译文；写手共守的通则；法务正文的流程 |
-| `AGENTS.md` | 并进 base 的 AGENTS.md：六份规范进阅读索引，另加「Frontend」一节，管构建与验证 |
+| `AGENTS.md` | 并进 base 的 AGENTS.md：六份规范进阅读索引，另加「Frontend」一节，管构建、Web 平台、无障碍与验证 |
 
 ## 为什么
 
@@ -36,8 +36,7 @@ Vue 3.5+ 与 Tailwind 4 前端项目的仓库模板，叠在 base 之上：多�
 
 依赖 [publish 模块](../../modules/publish/README.zh.md)：WRITER.md 里新功能的界面文案归 Gemini 写，入口是该模块的 `ui-copy-gemini` skill。选了本模板，ADOPT 会自动带上 publish，连同它依赖的 writing 模块。
 
-另配套一个第三方 skill，本仓不收它的本体：ADOPT 会给出上游链接和安装命令，你点头才装。
+另配套两个第三方 skill，本仓不收它们的本体：ADOPT 会给出上游链接和安装命令，你点头才装。
 
-- [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)：CSS、HTML 和浏览器 API 的现代写法，按 Baseline 浏览器支持数据给出轻量回退，让 agent 优先用平台原生能力。
-
-它默认向 Google 发送匿名使用数据，其中包括 agent 生成的搜索词；在 shell 配置里设 `DISABLE_TELEMETRY=1` 即可关闭。
+- [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)：CSS、HTML 和浏览器 API 的现代写法，按 Baseline 浏览器支持数据给出轻量回退，让 agent 优先用平台原生能力。它默认向 Google 发送匿名使用数据，其中包括 agent 生成的搜索词；在 shell 配置里设 `DISABLE_TELEMETRY=1` 即可关闭。
+- [frontend-design](https://github.com/anthropics/claude-plugins-public/tree/main/plugins/frontend-design)：Anthropic 出的 Claude Code 插件，让界面避开千篇一律的 AI 模板感；`DESIGN.md` §11 在定稿之后、写代码之前用它把 spec 过一遍。装法是 `/plugin install frontend-design@claude-plugins-official`；别的 agent 复制它的 `skills/frontend-design/` 目录。

@@ -24,7 +24,7 @@
 5. Only the breakpoints in §5; every changed page passes the §8 matrix.
 6. `backdrop-filter` only on a surface that content scrolls under (§2).
 7. Things meant to sit on one row share one box; left edges align on the ink, not the box (§6).
-8. Ambient motion stops under `prefers-reduced-motion` (§7).
+8. Movement runs only under `prefers-reduced-motion: no-preference` (§7).
 9. TODO: product checks, one line each.
 
 ## 1. World
@@ -45,6 +45,8 @@ Hierarchy is carried by a capped set of surface levels and neutral shadows, not 
 | L3 | overlay | modals, sheets, popovers, menus | TODO |
 
 - No level above L3. Every overlay is L3, whatever it covers; an overlay opened from another overlay is also L3 and stacks on top of it.
+- Modal overlays share one shell component. TODO: the shell, and each named exception. Overlays enter and leave by one recipe; no component brings its own `@keyframes`.
+- An overlay that draws a drag handle can be dragged by it. One that cannot be dragged draws no handle.
 - List rows are not cards. Conversation rows, settings rows and navigation rows are bare by default and take a surface only on hover or when active.
 - Blur (`backdrop-filter`) belongs on a surface that content passes under. On a surface nothing scrolls beneath, it costs GPU and shows nothing; use a solid fill.
 
@@ -78,6 +80,10 @@ Values live only in the tokens file, one block per theme. A new token goes into 
 - A dot or mark that is the only carrier of a state (its label is screen-reader only) uses the solid fill; a light tint fails 3:1 on a light ground.
 - Solid destructive buttons darken on hover. A transparency hover blends toward the ground and the white label loses contrast.
 - Call sites write token names. Raw palette classes (`red-500`, `emerald-*`) and hex values at call sites are red; a guard test scans for them.
+- Easing curves are `--ease-*` tokens; components write no `cubic-bezier()` literal.
+- A CSS recipe that two components use lives in the tokens file. A component's `<style>` holds only what is its own.
+- `prefers-contrast`, `forced-colors` and `prefers-reduced-transparency` each get one block in the tokens file, which changes tokens. Components carry no `contrast-more:` or `forced-colors:` classes.
+- Scrollbar colors are declared once, in the tokens file.
 
 ## 5. Breakpoints
 
@@ -107,7 +113,7 @@ Readers see glyphs, not boxes. A pill with a background has its text one horizon
 
 Two texts of equal rank on one row (a price and a button label) use the same size and line height, each centered in boxes of equal height, so their ink lines meet by construction.
 
-When a smaller mark (a count, a unit, a badge) shares a line with larger text, baseline alignment makes the mark look low. Align them with `inline-flex` and `align-items: center`. `text-box: trim-both text` trims the line box to the font's ascent and descent, which brings the box center close to the ink center; check it with the fonts you ship. Use the `text` edge, not `cap alphabetic`: CJK ink extends past the cap and alphabetic lines, so under `overflow: hidden` (truncation) the trimmed box cuts strokes off. Never fix it with `top: -1px`: the offset depends on font metrics and breaks with the next size or locale. Never enlarge the small text to align it; the size difference is hierarchy (`FONTS.md` §2).
+When a smaller mark (a count, a unit, a badge) shares a line with larger text, baseline alignment makes the mark look low. Align them with `inline-flex` and `align-items: center`. Do not switch the row to `items-baseline` either: an inline-block with `truncate` (`overflow: hidden`) takes its bottom edge as its baseline and pulls the whole row off. `text-box: trim-both text` trims the line box to the font's ascent and descent, which brings the box center close to the ink center; check it with the fonts you ship. Use the `text` edge, not `cap alphabetic`: CJK ink extends past the cap and alphabetic lines, so under `overflow: hidden` (truncation) the trimmed box cuts strokes off. Never fix it with `top: -1px`: the offset depends on font metrics and breaks with the next size or locale. Never enlarge the small text to align it; the size difference is hierarchy (`FONTS.md` §2).
 
 ### 6.4 Review criteria
 
@@ -122,7 +128,8 @@ When a smaller mark (a count, a unit, a badge) shares a line with larger text, b
 ## 7. Motion
 
 - TODO: durations and easing tokens.
-- Under `prefers-reduced-motion`, ambient motion stops and transitions shorten.
+- Movement (translate, scale and rotate, in transitions and animations alike) is enabled only inside `prefers-reduced-motion: no-preference`. The default state is still, or a cross-fade, so reduced motion needs no override. A transform that positions something at rest is not movement.
+- Entrance motion plays on the first screen only, and once.
 - A state that toggles (selected, current page) never changes width; see `FONTS.md` §2.
 
 ## 8. Verification matrix
@@ -130,7 +137,7 @@ When a smaller mark (a count, a unit, a badge) shares a line with larger text, b
 A changed page is done when it passes every cell of TODO: the zones from §5 × the themes. Also check:
 
 - TODO: mobile browser chrome (status bar and URL bar colors) on the target devices;
-- ambient motion stops under reduced motion.
+- nothing moves under reduced motion.
 
 ## 9. Spacing
 
@@ -138,6 +145,16 @@ A changed page is done when it passes every cell of TODO: the zones from §5 × 
 - The items at the two ends of a bar have equal visual space on each side: the screen margin equals the gap to the neighbor.
 - Measure from the visible edge. A ring or glow around an avatar is part of it, so the gap starts outside the ring.
 - Touch targets are fixed in the hit area (at least 44px on phones, extended with `::before` when needed), not by enlarging the visual.
+
+## 10. Document structure
+
+- Every route view has exactly one `<main>` and one `<h1>`; the `<h1>` may be visible to screen readers only. A shell mounted by a layout does not add a `<main>` of its own.
+- Headings get balanced wrapping from one base-layer rule; call sites do not write `text-balance`.
+- Truncation is done in CSS only, and the full text stays in the DOM. Truncated text has a way to reveal it that keyboard and touch can both reach; a `title` alone does not count.
+
+## 11. From approved design to code
+
+A newly designed UI goes past the frontend-design skill after its design is approved and before any code: run the spec through it, revise the spec by its findings, then build. The approved design settles the layout; this pass takes the template feel out of type, spacing and detail. Changing one or two spots of an existing screen is not a new design.
 
 ---
 
