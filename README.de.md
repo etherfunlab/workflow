@@ -44,7 +44,7 @@ Die Disziplin ist allgemein anerkannte Engineering-Praxis; halte dich genau dara
 | Pro Aufruf abgerechnete APIs: eine Runde, dann Stopp | Aufrufe von pro Aufruf abgerechneten externen APIs werden nie automatisch iteriert; wiederholt werden nur transiente Fehler desselben Aufrufs |
 | Look-and-Feel beurteilen Menschen | Keine automatischen Assertions auf Ästhetik, Layout oder Tonfall; etwa drei Kandidaten nebeneinander liefern, dann anhalten und die Wahl abwarten |
 | Erst nachforschen, dann fragen | Bei einem Bug-Report suchst du die Ursache in Code und Logs, statt dir die Symptome vom Nutzer bestätigen zu lassen; gefragt wird nur an einer echten Weggabelung, mit Optionen |
-| Commit-Hygiene | Conventional Commits auf Englisch; `.env` und Secrets werden nie committet; die Shell eines Agenten ist zustandslos, also Einzelaufrufe wie `conda run`, nie activate |
+| Commit-Hygiene | Conventional Commits auf Englisch; `.DS_Store`, `__pycache__/` und `*.pyc` werden nie committet |
 
 **Engineering-Haltung im Repo**:
 

@@ -25,7 +25,7 @@
 | 花用户钱的 API 一轮一停 | 按次计费的外部 API 不自动多轮迭代；只重试同一次调用的瞬时错误 |
 | 观感判官在人脑 | 观感、排版、文案语气不写自动断言；出齐约 3 个候选并排给人挑，停下等人挑是正确终点 |
 | 先查后问 | 报 bug 先去代码、日志里找根因，不复述现象求确认；证据分叉才问，问就给选项 |
-| 提交卫生 | commit 用英文 Conventional Commits；`.env` 和 secrets 永不入库；agent 的 shell 无状态，用 `conda run` 这类单次调用，不用 activate |
+| 提交卫生 | commit 用英文 Conventional Commits；`.DS_Store`、`__pycache__/`、`*.pyc` 永不入库 |
 
 **仓内工程姿态**：
 

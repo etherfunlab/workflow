@@ -46,7 +46,7 @@ Claude Code でしか使えない部分（hook、`.claude/rules/` の path 別�
 | 従量課金の API は一巡で止まる | 呼び出しごとに課金される外部 API は、自動で何巡も反復しない。再試行は同じ呼び出しの一時的な障害に限る |
 | 見た目の判定は人間 | 見た目・組版・文面の調子に自動 assertion は書かない。候補を三つほどまとめて並べ、止まって人が選ぶのを待つ。そこで止まるのが正しい終点 |
 | 調べてから聞く | bug 報告を受けたら、現象を復唱して確認を求めず、code と log から根本原因を探す。証拠から二通りに読めて絞れないときだけ尋ね、尋ねるときは選択肢を付ける |
-| commit の作法 | commit は英語の Conventional Commits。`.env` と secrets は絶対に commit しない。agent の shell は状態を持たないので、`conda run` のような単発の呼び出しを使い、activate は使わない |
+| commit の作法 | commit は英語の Conventional Commits。`.DS_Store`、`__pycache__/`、`*.pyc` は絶対に commit しない |
 
 **repo 内の開発姿勢**：
 

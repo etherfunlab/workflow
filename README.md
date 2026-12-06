@@ -79,7 +79,7 @@ The discipline is widely accepted engineering practice; follow it as written. Th
 | Per-call APIs: one round, then stop | Calls to external APIs billed per call never iterate automatically; only transient errors of the same call are retried |
 | Humans judge look-and-feel | No automated assertions on aesthetics, layout or tone; produce about three candidates side by side and stop for the human to choose |
 | Investigate first, then ask | A bug report sends you to the code and logs for the cause, not back to the user for confirmation; ask only at a real fork, with options |
-| Commit hygiene | Conventional Commits in English; never commit `.env` or secrets; agent shells are stateless, so use single-shot invocations such as `conda run`, never activate |
+| Commit hygiene | Conventional Commits in English; never commit `.DS_Store`, `__pycache__/` or `*.pyc` |
 
 **In-repo engineering posture**:
 

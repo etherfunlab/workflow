@@ -36,5 +36,4 @@ The user's description is the requirement; reading it back for confirmation make
 ## Hygiene
 
 - Commit messages: English, Conventional Commits (feat: / fix: / docs: / chore: / refactor:).
-- Never commit: .env, secrets, .DS_Store, __pycache__/, *.pyc.
-- Agent shells are stateless: single-shot invocations (for example `conda run -n <env> ...`), never session state (`conda activate`).
+- Never commit: .DS_Store, __pycache__/, *.pyc.
