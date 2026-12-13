@@ -13,6 +13,9 @@
   <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-007ec6"></a>
   <img alt="works with: Claude Code" src="https://img.shields.io/badge/works%20with-Claude%20Code-c15f3c">
   <img alt="works with: Codex" src="https://img.shields.io/badge/works%20with-Codex-24292f">
+  <img alt="works with: Antigravity" src="https://img.shields.io/badge/works%20with-Antigravity-4285f4">
+  <img alt="works with: Grok" src="https://img.shields.io/badge/works%20with-Grok-000000">
+  <img alt="works with: DeepSeek Harness" src="https://img.shields.io/badge/works%20with-DeepSeek%20Harness-4d6bfe">
 </p>
 
 <p align="center">
@@ -39,7 +42,17 @@
 - **仓外的规则**：新项目和已有项目都一样，agent 会读你用户级和上层目录的规则文件。某条规则只在那里有的，它会问你跳过还是照装；跳过的话，别人 clone 这个仓，或者换一台机器、换一个 agent，那条规则就不在了。
 - **更新**：装完后你的仓里有一个 `.workflow.lock`，记着装了哪些模块、对应上游哪个 commit。把 etherfunlab/workflow 再交给 agent 一次，它会找出上游从那个 commit 到最新版之间的改动，按模块讲给你听，你点头再合并。
 
-只有 Claude Code 才有的部分（hooks、`.claude/rules/` 路径规则）都单独标出来了。Codex 等其他 agent 会跳过 hooks，把路径规则写进 AGENTS.md。
+接入时 agent 会先问哪些 agent 在这个仓干活，按所选的全部安装。hooks 只有 Claude Code 能用。
+
+| agent | 规则 | 按路径生效的规则 | skills | hooks | 上层目录模板 | 状态 |
+|---|---|---|---|---|---|---|
+| Claude Code | CLAUDE.md，引入 AGENTS.md | `.claude/rules/` | `.claude/skills/` | 有 | 直接读 | 已验证 |
+| Codex | AGENTS.md | 写成 AGENTS.md 的一节 | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 已验证 |
+| Antigravity | AGENTS.md | `.agents/rules/` | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 按官方文档实现，未在真机验证 |
+| Grok | AGENTS.md | 写成 AGENTS.md 的一节；与 Claude Code 同用时读 `.claude/rules/`，每次会话全部载入 | `.agents/skills/`，也读 `.claude/skills/` | 会执行 Claude Code 的 hooks | 并进仓内的 AGENTS.md | 读取行为已在真机验证 |
+| DeepSeek Harness | AGENTS.md | 写成 AGENTS.md 的一节 | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 按官方文档实现，未在真机验证 |
+
+几种 agent 同用一个仓时，skills 只存一份，其余目录是指向它的链接；按路径生效的规则只要有一种 agent 不支持，就统一写成 AGENTS.md 的一节。
 
 ## How to use
 
@@ -54,7 +67,17 @@ Read https://github.com/etherfunlab/workflow and wire it into my project by foll
 - **Rules outside the repo**: for new and existing projects alike, the agent reads your user-level and parent-directory rule files. When a rule exists only there, it asks whether to skip it or install it anyway; if you skip it, the rule won't be there for anyone who clones the repo, or when you switch to another machine or agent.
 - **Update**: after installation your repo has a `.workflow.lock` recording the modules and the upstream commit. Hand etherfunlab/workflow to your agent again; it collects the upstream changes since that commit, walks you through them module by module, and merges what you approve.
 
-Parts that need Claude Code (hooks, `.claude/rules/` path rules) are marked. Codex and other agents skip the hooks and get path rules as sections in AGENTS.md.
+The agent first asks which agents work in the repository and installs for all of them. Hooks need Claude Code.
+
+| Agent | Rules | Path-scoped rules | Skills | Hooks | Parent-directory templates | Status |
+|---|---|---|---|---|---|---|
+| Claude Code | CLAUDE.md, which imports AGENTS.md | `.claude/rules/` | `.claude/skills/` | yes | read directly | verified |
+| Codex | AGENTS.md | a section in AGENTS.md | `.agents/skills/` | no | merged into the repo's AGENTS.md | verified |
+| Antigravity | AGENTS.md | `.agents/rules/` | `.agents/skills/` | no | merged into the repo's AGENTS.md | implemented from the official documentation, not yet verified on a real machine |
+| Grok | AGENTS.md | a section in AGENTS.md; beside Claude Code it reads `.claude/rules/` and loads all of it in every session | `.agents/skills/`; also reads `.claude/skills/` | runs Claude Code's hooks | merged into the repo's AGENTS.md | what it loads was verified on a real machine |
+| DeepSeek Harness | AGENTS.md | a section in AGENTS.md | `.agents/skills/` | no | merged into the repo's AGENTS.md | implemented from the official documentation, not yet verified on a real machine |
+
+When several agents share a repository, skills are stored once and the other directories are links to that copy; a path-scoped rule becomes a section in AGENTS.md as soon as one of the agents cannot scope rules.
 
 ## Active noise reduction
 
