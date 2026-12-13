@@ -14,7 +14,7 @@ Rule files enter the context in full every session, and every word in them compe
 
 1. **Write the rule, not the incident.** Keep the rule and compress its reason to one sentence. No dates, PR or issue numbers, line numbers, measured figures or post-mortems; evidence goes in the commit message.
 2. **Delete cleanly.** No tombstones such as "X is deprecated, don't use it". The one exception: an implementation that was really added back after removal keeps one line, "Do not re-add X: reason Y".
-3. **Two layers.** Cross-repo posture goes in the upper-level file; rules for one repo stay in that repo; rules that matter only for certain paths go in `.claude/rules/` with a `paths:` list and load only when those files are touched.
+3. **Two layers.** Cross-repo posture goes in the upper-level file; rules for one repo stay in that repo; rules that matter only for certain paths go where the agents in use can scope them, and load only when those files are touched: `.claude/rules/` with a `paths:` list for Claude Code (Grok loads those files too, in every session), `.agents/rules/` with `trigger: glob` for Antigravity, a `## When editing <paths>` section in the main rule file when an agent in use reads neither directory, or is Grok without Claude Code. When one of those files is a generated copy, edit its source.
 4. **AGENTS.md starts with an index.** The index says where each rule lives, in reading order. Rules for the whole repo follow it as sections; rules for certain paths go where rule 3 puts them and get a row in the index. CLAUDE.md is one line: `@AGENTS.md`.
 5. **"Final, do not change" is for constraints the user stated verbatim.** A rule inferred from repeated corrections is written as "the current implementation is X because Y". Being corrected on the same point again and again means the agent misunderstood; it does not mean the conclusion should be frozen.
 6. **A memory that became a rule leaves memory.** Keep one copy.
@@ -24,8 +24,9 @@ The full rules are in [`agent/rules/rules-files.md`](agent/rules/rules-files.md)
 
 ## What gets installed
 
-- Claude Code: `.claude/rules/rules-files.md` with `paths` `**/CLAUDE.md`, `**/AGENTS.md`, `.claude/rules/**`, loaded only when a rule file is edited.
-- Other agents: a section in AGENTS.md, "When editing `**/CLAUDE.md`, `**/AGENTS.md`, `.claude/rules/**`".
+- Claude Code: `.claude/rules/rules-files.md` with `paths` `**/CLAUDE.md`, `**/AGENTS.md`, `**/GEMINI.md`, `.claude/rules/**`, `.agents/rules/**`, loaded only when a rule file is edited.
+- Antigravity: `.agents/rules/rules-files.md`, the same paths written as the `globs` of `trigger: glob`.
+- When Codex or DeepSeek Harness is chosen, or Grok without Claude Code: a section in the main rule file instead, "When editing `**/CLAUDE.md`, `**/AGENTS.md`, `**/GEMINI.md`, `.claude/rules/**`, `.agents/rules/**`", and no rule file.
 - The example script for rule 7, [`agent/scripts/mirror-rules-backup.example.sh`](agent/scripts/mirror-rules-backup.example.sh), is not installed by ADOPT. You need it only when your rule files live outside git (the user-level `~/.claude/CLAUDE.md`, for example): copy it, edit the path mapping, and register it as a PostToolUse hook yourself.
 
 ## Dependencies

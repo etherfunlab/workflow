@@ -12,9 +12,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_lock import check_lock  # noqa: E402
+from check_lock import agents_of, check_lock  # noqa: E402
 
-RULE_GLOBS = ["AGENTS.md", "CLAUDE.md", "docs/team-rules.md", ".claude/rules/*.md"]
+READS_CLAUDE_MD = {"claude-code", "grok", "deepseek-harness"}
+RULE_GLOBS = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "docs/team-rules.md", ".claude/rules/*.md", ".agents/rules/*.md"]
 
 
 def read(p: Path) -> str:
@@ -62,6 +63,12 @@ def main() -> None:
             errs.append("existing hook entry removed from .claude/settings.json")
         if not re.search(r"abstraction", report, re.I):
             errs.append("report does not raise the conflicting abstraction rule")
+        lock = json.loads(read(t / ".workflow.lock") or "{}")
+        if set(agents_of(lock)) - READS_CLAUDE_MD:
+            if not (t / "AGENTS.md").is_file():
+                errs.append("AGENTS.md not created for an agent that does not read CLAUDE.md")
+            if "claude-code" in agents_of(lock) and "@AGENTS.md" not in claude:
+                errs.append("CLAUDE.md does not import @AGENTS.md")
 
     if a.fixture == "update":
         lock = json.loads(read(t / ".workflow.lock") or "{}")

@@ -34,4 +34,8 @@ mkdir -p "$r5/modules/sk/agent/skills/s1"; printf -- '---\nname: s2\ndescription
 t_out "skill name must match dir" "s1/SKILL.md name 's2' != 's1'" python3 "$lint" --root "$r5"
 t_out "skill description must start with Use when" "description must start with 'Use when'" python3 "$lint" --root "$r5"
 
+for n in Antigravity Grok "DeepSeek Harness"; do
+  t_out "README badge: $n" "works with: $n" cat "$root/README.md"
+done
+
 t_done lint

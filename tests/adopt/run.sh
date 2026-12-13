@@ -37,8 +37,31 @@ t_out "skills_scope required when skills are installed" "skills_scope missing" p
 r=$tmp/badscope; mkrepo $r; lock $r "${good/\"project\"/\"team\"}"
 t_out "skills_scope value is validated" "skills_scope must be project or user" python3 "$cl" "$r"
 
+multi="${good/\"agent\":\"claude-code\"/\"agents\":[\"claude-code\",\"antigravity\"]}"
+r=$tmp/agents; mkrepo $r; lock $r "$multi"
+t_exit "agents list passes" 0 python3 "$cl" "$r"
+r=$tmp/legacy; mkrepo $r; lock $r "$good"
+t_exit "legacy agent string still passes" 0 python3 "$cl" "$r"
+r=$tmp/noagent; mkrepo $r; lock $r "${good/\"agent\":\"claude-code\",/}"
+t_out "neither agent nor agents reported" "missing key: agents" python3 "$cl" "$r"
+r=$tmp/both; mkrepo $r; lock $r "${multi/\"modules\"/\"agent\":\"codex\",\"modules\"}"
+t_out "agent and agents together reported" "use agents, not both" python3 "$cl" "$r"
+r=$tmp/emptyagents; mkrepo $r; lock $r "${multi/\[\"claude-code\",\"antigravity\"\]/[]}"
+t_out "empty agents reported" "agents must be a non-empty list" python3 "$cl" "$r"
+r=$tmp/badagent; mkrepo $r; lock $r "${multi/\"antigravity\"/\"Anti Gravity\"}"
+t_out "agent id format validated" "agents: 'Anti Gravity' is not a valid id" python3 "$cl" "$r"
+r=$tmp/dupagent; mkrepo $r; lock $r "${multi/\"antigravity\"/\"claude-code\"}"
+t_out "duplicate agent id reported" "agents lists 'claude-code' twice" python3 "$cl" "$r"
+
 d=$tmp/prep; "$root/tests/adopt/prepare.sh" existing "$d" >/dev/null
 t_true "prepare copies fixture" test -f "$d/docs/team-rules.md"
 t_out "prepare makes a clean repo" "^$" git -C "$d" status --porcelain
+
+adopt="$root/ADOPT.md"
+for id in claude-code codex antigravity grok deepseek-harness; do
+  t_out "ADOPT Agents table has $id" "^\| \`$id\` \|" cat "$adopt"
+done
+t_out "lock example uses agents" '"agents": \[' cat "$adopt"
+t_no_out "lock example dropped the agent string" '"agent": "' cat "$adopt"
 
 t_done adopt-checkers

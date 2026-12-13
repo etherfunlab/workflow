@@ -29,8 +29,9 @@
 ## 装进你仓里的是什么
 
 - Claude Code：`.claude/rules/writing.md`，带 `paths: ["**/*.md"]`，只在读写 Markdown 时载入。
-- 其他 agent：AGENTS.md 里的一节「When editing `**/*.md`」。
-- 两者通用：仓根 `WRITING.md`，成篇写作前读。
+- Antigravity：`.agents/rules/writing.md`，`trigger: glob`，`globs` 是 `**/*.md`。
+- 选的 agent 里有 Codex、DeepSeek Harness，或者有 Grok 而没有 Claude Code：改成主规则文件里的一节「When editing `**/*.md`」，不写规则文件。
+- 所有 agent 通用：仓根 `WRITING.md`，成篇写作前读。
 
 ## 依赖
 

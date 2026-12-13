@@ -19,7 +19,17 @@ Lies https://github.com/etherfunlab/workflow und binde es nach ADOPT.md in mein 
 - **Regeln außerhalb des Repos**: Bei neuen wie bestehenden Projekten liest der Agent die Regeldateien auf Nutzerebene und in übergeordneten Verzeichnissen. Steht eine Regel nur dort, fragt er, ob er sie überspringen oder trotzdem installieren soll. Überspringst du sie, fehlt sie allen, die das Repo klonen, und auch dir, sobald du Rechner oder Agent wechselst.
 - **Update**: Nach der Installation liegt in deinem Repo eine `.workflow.lock`, die festhält, welche Module installiert sind und von welchem Upstream-Commit sie stammen. Übergib etherfunlab/workflow noch einmal deinem Agenten. Er sammelt die Upstream-Änderungen seit diesem Commit, erklärt sie dir Modul für Modul und mergt, was du freigibst.
 
-Teile, die Claude Code voraussetzen (Hooks, Pfadregeln unter `.claude/rules/`), sind gesondert markiert. Codex und andere Agenten überspringen die Hooks und bekommen die Pfadregeln als Abschnitte in der AGENTS.md.
+Der Agent fragt zuerst, welche Agenten im Repo arbeiten, und installiert für alle. Hooks werden im Format von Claude Code installiert.
+
+| Agent | Regeln | Pfadregeln | Skills | Hooks | Templates fürs übergeordnete Verzeichnis | Status |
+|---|---|---|---|---|---|---|
+| Claude Code | CLAUDE.md, die die AGENTS.md importiert | `.claude/rules/` | `.claude/skills/` | ja | liest sie direkt | verifiziert |
+| Codex | AGENTS.md | ein Abschnitt in der AGENTS.md | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | verifiziert |
+| Antigravity | AGENTS.md; liest auch GEMINI.md | `.agents/rules/` | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | nach der offiziellen Dokumentation umgesetzt, noch nicht auf einer echten Maschine verifiziert |
+| Grok | AGENTS.md; liest auch CLAUDE.md | ein Abschnitt in der AGENTS.md; neben Claude Code liest es `.claude/rules/` und lädt in jeder Sitzung alles | `.agents/skills/`; liest auch `.claude/skills/` | führt die Hooks von Claude Code aus | in die AGENTS.md des Repos gemergt | Ladeverhalten auf einer echten Maschine verifiziert |
+| DeepSeek Harness | AGENTS.md; liest auch CLAUDE.md | ein Abschnitt in der AGENTS.md | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | nach der offiziellen Dokumentation umgesetzt, noch nicht auf einer echten Maschine verifiziert |
+
+Teilen sich mehrere Agenten ein Repo, liegen die Skills nur einmal vor, und die übrigen Verzeichnisse sind Links auf diese Kopie; eine Pfadregel wird zu einem Abschnitt in der AGENTS.md, sobald einer der Agenten die Regeldateien nicht lesen kann.
 
 ## Aktive Rauschunterdrückung
 
