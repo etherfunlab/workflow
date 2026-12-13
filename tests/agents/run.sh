@@ -119,4 +119,63 @@ t_true "grok reads both directories: no link" test ! -e "$repo/.agents/skills"
 fresh; lockfile '["claude-code","some-other-agent"]'; mkdir -p "$repo/.claude/skills/x"; run >/dev/null
 t_true "an unlisted agent is linked like codex" test -L "$repo/.agents/skills"
 
+# --- hook and pre-push -------------------------------------------------------
+fresh; lockfile "$both"; mkdir -p "$repo/.githooks"; cp "$hooks"/* "$repo/.githooks/"; chmod +x "$repo/.githooks/"*
+rule() { printf -- '---\npaths:\n  - "**/*.md"\n---\n# W\n\n%s\n' "$1" > "$repo/.claude/rules/w.md"; }
+hook() { printf '{"tool_input":{"file_path":"%s"}}' "$1" | CLAUDE_PROJECT_DIR="$repo" "$repo/.githooks/agents-sync-hook.sh"; }
+rule one
+hook "$repo/src/x.ts"
+t_true "hook: a write elsewhere is ignored" test ! -e "$repo/.agents/rules/w.md"
+hook "$repo/.claude/rules/w.md"
+t_out "hook: a rule write syncs the copy" '^one$' cat "$repo/.agents/rules/w.md"
+mkdir -p "$repo/.claude/skills/x"; printf 'skill\n' > "$repo/.claude/skills/x/SKILL.md"; hook "$repo/.claude/skills/x/SKILL.md"
+t_true "hook: a skills write makes the link" test -L "$repo/.agents/skills"
+rm "$repo/.agents/skills"; hook "$repo/.agents/skills/x/SKILL.md"
+t_true "hook: a write under .agents/skills restores the link" test -L "$repo/.agents/skills"
+rule two; hook "$repo/.workflow.lock"
+t_out "hook: a lock write syncs the copy" '^two$' cat "$repo/.agents/rules/w.md"
+t_out "hook prints nothing" '^$' hook "$repo/.claude/rules/w.md"
+t_exit "hook: garbage stdin still exits 0" 0 bash -c "echo notjson | CLAUDE_PROJECT_DIR='$repo' '$repo/.githooks/agents-sync-hook.sh'"
+
+git -C "$repo" add -A && git -C "$repo" commit -qm init
+prepush() { (cd "$repo" && .githooks/agents-pre-push.sh 2>&1); }
+t_exit "pre-push with nothing to sync passes" 0 bash -c "cd '$repo' && .githooks/pre-push"
+
+rule three; git -C "$repo" commit -qm "edit rule" -- .claude/rules
+t_exit "pre-push commits a stale copy and stops the push" 1 bash -c "cd '$repo' && .githooks/agents-pre-push.sh"
+t_out "sync commit message" '^chore: sync agent rule files$' git -C "$repo" log -1 --format=%s
+t_out "sync commit holds the copy" '^\.agents/rules/w\.md$' git -C "$repo" show --name-only --format= HEAD
+t_exit "pre-push after the sync commit passes" 0 bash -c "cd '$repo' && .githooks/pre-push"
+
+printf 'wip\n' > "$repo/staged.txt"; git -C "$repo" add staged.txt
+printf -- '---\ntrigger: always_on\n---\n# Mine\n' > "$repo/.agents/rules/own.md"
+printf 'draft\n' > "$repo/.claude/skills/x/NOTES.md"
+rule four; git -C "$repo" commit -qm "edit rule again" -- .claude/rules
+t_exit "pre-push with other work around still stops" 1 bash -c "cd '$repo' && .githooks/agents-pre-push.sh"
+t_no_out "sync commit leaves other staged files out" 'staged\.txt' git -C "$repo" show --name-only --format= HEAD
+t_no_out "sync commit leaves a hand-written rule out" 'own\.md' git -C "$repo" show --name-only --format= HEAD
+t_no_out "sync commit leaves skills edits out" 'NOTES\.md' git -C "$repo" show --name-only --format= HEAD
+t_out "other staged file is still staged" '^A\s+staged\.txt' git -C "$repo" status --porcelain
+
+head=$(git -C "$repo" rev-parse HEAD); rule five; out=$(prepush); rc=$?
+t_true "pre-push with an uncommitted source passes" test "$rc" = 0
+t_out "uncommitted source is named" '\.claude/rules/w\.md has uncommitted changes' printf '%s\n' "$out"
+t_true "uncommitted source: no commit is made" test "$(git -C "$repo" rev-parse HEAD)" = "$head"
+t_out "uncommitted source: the working copy is still synced" '^five$' cat "$repo/.agents/rules/w.md"
+git -C "$repo" commit -qm "edit rule a third time" -- .claude/rules; prepush >/dev/null
+
+git -C "$repo" rm -q .claude/rules/w.md; git -C "$repo" commit -qm "drop rule" -- .claude/rules
+t_exit "pre-push commits the removal of a copy" 1 bash -c "cd '$repo' && .githooks/agents-pre-push.sh"
+t_true "the removed copy is gone from HEAD" bash -c "! git -C '$repo' cat-file -e HEAD:.agents/rules/w.md 2>/dev/null"
+
+rm "$repo/.agents/skills"; git -C "$repo" commit -qm "drop link" -- .agents/skills
+t_exit "pre-push commits a restored link" 1 bash -c "cd '$repo' && .githooks/agents-pre-push.sh"
+t_out "the link is in HEAD as a symlink" '^120000 ' git -C "$repo" ls-tree HEAD .agents/skills
+
+rm "$repo/.workflow.lock"
+t_out "pre-push without a lock prints nothing" '^$' prepush
+t_exit "pre-push without a lock passes" 0 bash -c "cd '$repo' && .githooks/agents-pre-push.sh"
+
+t_true "module manifest lints" python3 "$root/tests/lint_modules.py"
+
 t_done agents

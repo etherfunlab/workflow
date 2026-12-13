@@ -1,0 +1,16 @@
+{
+  "name": "agents",
+  "principles": [6],
+  "role": "tool",
+  "depends_on": [],
+  "rules": [],
+  "skills": [],
+  "hooks": [
+    {"file": "agent/git-hooks/agents-sync-hook.sh", "event": "PostToolUse", "matcher": "Write|Edit", "optional": true, "install_to": ".githooks/agents-sync-hook.sh"}
+  ],
+  "git_hooks": ["agent/git-hooks/agents-sync.sh", "agent/git-hooks/agents-pre-push.sh", "agent/git-hooks/pre-push"],
+  "requires": ["jq", "perl", "git"],
+  "upstream_skills": [],
+  "placeholders": {},
+  "copies": []
+}
