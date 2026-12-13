@@ -55,4 +55,11 @@ d=$tmp/prep; "$root/tests/adopt/prepare.sh" existing "$d" >/dev/null
 t_true "prepare copies fixture" test -f "$d/docs/team-rules.md"
 t_out "prepare makes a clean repo" "^$" git -C "$d" status --porcelain
 
+adopt="$root/ADOPT.md"
+for id in claude-code codex antigravity grok deepseek-harness; do
+  t_out "ADOPT Agents table has $id" "^\| \`$id\` \|" cat "$adopt"
+done
+t_out "lock example uses agents" '"agents": \[' cat "$adopt"
+t_no_out "lock example dropped the agent string" '"agent": "' cat "$adopt"
+
 t_done adopt-checkers
