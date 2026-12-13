@@ -13,8 +13,8 @@
 ## 装进你仓里的是什么
 
 - `CLAUDE.md`，装到目标仓的上一层目录（不进仓里），空位写 `TODO:`，由你填。
-- 公开仓另把 Engineering 一节并进仓里的 AGENTS.md：clone 下来的人没有你的上层目录。
-- **仅 Claude Code** 会读上层目录。用别的 agent 的话，Engineering 一节并进各仓的 AGENTS.md。
+- 公开仓另把 Engineering 一节并进仓里的主规则文件（AGENTS.md，没有的话是 CLAUDE.md）：clone 下来的人没有你的上层目录。
+- **仅 Claude Code** 会读上层目录。用别的 agent 的话不写上层文件，Engineering 一节改并进各仓的主规则文件。
 - 跨产品的纪律（prod 数据、公开仓、PR 节奏）在 [dev-root](../dev-root/README.zh.md)，装在更上一层。
 
 ## 依赖

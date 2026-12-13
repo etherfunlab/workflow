@@ -21,7 +21,7 @@ TODO: one line per repository: what it is, its licence and visibility, and which
 
 | Layer | Technology | Notes |
 |---|---|---|
-| TODO | TODO | TODO |
+| TODO: | TODO: | TODO: |
 
 ## Do not use
 

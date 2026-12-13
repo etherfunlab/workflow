@@ -13,8 +13,8 @@ These rules are the same for every repository of the product; copy them into eac
 ## What gets installed
 
 - `CLAUDE.md`, written to the directory above the target repository (not into it), with blanks written `TODO:` for you to fill.
-- A public repository also gets the Engineering section merged into its AGENTS.md: people who clone it do not have your parent directory.
-- **Claude Code only** reads parent directories. With another agent, the Engineering section is merged into each repository's AGENTS.md.
+- A public repository also gets the Engineering section merged into its main rule file (AGENTS.md, or CLAUDE.md when there is no AGENTS.md): people who clone it do not have your parent directory.
+- **Claude Code only** reads parent directories. With another agent no parent file is written; the Engineering section goes into each repository's main rule file instead.
 - Discipline shared across products (production data, public repositories, PR cadence) is in [dev-root](../dev-root/README.en.md), one level further up.
 
 ## Dependencies
