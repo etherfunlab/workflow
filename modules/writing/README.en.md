@@ -30,7 +30,7 @@ Beyond the sentence level, the module ships a `WRITING.md` installed at the repo
 
 - Claude Code: `.claude/rules/writing.md` with `paths: ["**/*.md"]`, loaded only when Markdown is read or written.
 - Antigravity: `.agents/rules/writing.md` with `trigger: glob` and `globs` `**/*.md`.
-- When a chosen agent cannot scope a rule to paths (Codex, Grok, DeepSeek Harness): a section in AGENTS.md instead, "When editing `**/*.md`", and no rule file.
+- When Codex or DeepSeek Harness is chosen, or Grok without Claude Code: a section in the main rule file instead, "When editing `**/*.md`", and no rule file.
 - Every agent: `WRITING.md` at the repo root, read before drafting a whole document.
 
 ## Dependencies

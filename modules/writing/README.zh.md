@@ -30,7 +30,7 @@
 
 - Claude Code：`.claude/rules/writing.md`，带 `paths: ["**/*.md"]`，只在读写 Markdown 时载入。
 - Antigravity：`.agents/rules/writing.md`，`trigger: glob`，`globs` 是 `**/*.md`。
-- 选的 agent 里有不能按路径载入规则的（Codex、Grok、DeepSeek Harness）：改成 AGENTS.md 里的一节「When editing `**/*.md`」，不写规则文件。
+- 选的 agent 里有 Codex、DeepSeek Harness，或者有 Grok 而没有 Claude Code：改成主规则文件里的一节「When editing `**/*.md`」，不写规则文件。
 - 所有 agent 通用：仓根 `WRITING.md`，成篇写作前读。
 
 ## 依赖

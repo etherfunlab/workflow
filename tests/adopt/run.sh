@@ -50,6 +50,8 @@ r=$tmp/emptyagents; mkrepo $r; lock $r "${multi/\[\"claude-code\",\"antigravity\
 t_out "empty agents reported" "agents must be a non-empty list" python3 "$cl" "$r"
 r=$tmp/badagent; mkrepo $r; lock $r "${multi/\"antigravity\"/\"Anti Gravity\"}"
 t_out "agent id format validated" "agents: 'Anti Gravity' is not a valid id" python3 "$cl" "$r"
+r=$tmp/dupagent; mkrepo $r; lock $r "${multi/\"antigravity\"/\"claude-code\"}"
+t_out "duplicate agent id reported" "agents lists 'claude-code' twice" python3 "$cl" "$r"
 
 d=$tmp/prep; "$root/tests/adopt/prepare.sh" existing "$d" >/dev/null
 t_true "prepare copies fixture" test -f "$d/docs/team-rules.md"

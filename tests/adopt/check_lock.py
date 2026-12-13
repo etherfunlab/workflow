@@ -28,7 +28,8 @@ def check_agents(lock: dict) -> list[str]:
     if "agents" in lock and not (isinstance(lock["agents"], list) and lock["agents"]):
         return ["agents must be a non-empty list"]
     names = lock["agents"] if "agents" in lock else [lock["agent"]]
-    return [f"agents: {x!r} is not a valid id" for x in names if not (isinstance(x, str) and AGENT_ID.fullmatch(x))]
+    errs = [f"agents: {x!r} is not a valid id" for x in names if not (isinstance(x, str) and AGENT_ID.fullmatch(x))]
+    return errs + [f"agents lists {x!r} twice" for x in dict.fromkeys(names) if isinstance(x, str) and names.count(x) > 1]
 
 
 def check_lock(repo: Path) -> list[str]:

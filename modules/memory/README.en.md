@@ -17,7 +17,7 @@ When memory lives only on the maintainer's machine, other agents and teammates c
 - **Two hooks:**
   - PostToolUse hook (optional, Claude Code only): when the agent writes a memory file with Write or Edit, the whole memory directory is synced into `.memory/`.
   - git pre-push hook: syncs once more before a push; when something changed, it commits `chore: sync .memory mirror` on its own (only `.memory/`; anything else you staged stays staged) and stops the push; when it cannot sync or commit, it says why and lets the push go through. The stop is expected: git fixed the commits to push before the hook ran, so the new commit needs a second push.
-- **Other agents have no auto-memory.** For them `.memory/` is the repo's agent memory: `.memory/MEMORY.md` is the index, one fact per file and one line per fact in the index, edited directly and committed with the task. It is different when Claude Code also works in the repo: `.memory/` is then the mirror of its memory, other agents read it and never write it, and a fact worth keeping goes into a rule file or a document, where the carriers rules put it.
+- **Other agents have no auto-memory.** For them `.memory/` is the repo's agent memory: `.memory/MEMORY.md` is the index, one fact per file and one line per fact in the index, edited directly and committed with the task where Claude Code does not work in the repo. It is different when Claude Code also works in the repo: `.memory/` is then the mirror of its memory, other agents read it and never write it, and a fact worth keeping goes into a rule file or a document, where the carriers rules put it.
 
 The full rules are in [`agent/rules/memory.md`](agent/rules/memory.md).
 

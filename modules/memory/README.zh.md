@@ -17,7 +17,7 @@
 - **两个 hook：**
   - PostToolUse hook（可选，仅 Claude Code）：agent 用 Write 或 Edit 写入记忆文件时，把整个记忆目录同步到 `.memory/`。
   - git pre-push hook：push 之前再同步一次，有变化就单独提交一个 `chore: sync .memory mirror`（只提交 `.memory/`，你暂存的其他改动不受影响），然后中断这次 push；同步或提交失败时，它说明原因，让这次 push 照常进行。中断是预期行为：git 在 hook 运行前已经定下要推哪些提交，新提交要再 push 一次才会带上。
-- **其他 agent 没有 auto-memory。** 那就把 `.memory/` 当成这个仓的 agent 记忆：`.memory/MEMORY.md` 做索引，一个事实一个文件、在索引里占一行，直接改、随任务提交。仓里同时有 Claude Code 时不一样：`.memory/` 是它的记忆的镜像，其他 agent 只读不写，要留下的事实按 carriers 的规矩写进规则文件或文档。
+- **其他 agent 没有 auto-memory。** 那就把 `.memory/` 当成这个仓的 agent 记忆：`.memory/MEMORY.md` 做索引，一个事实一个文件、在索引里占一行，仓里没有 Claude Code 时直接改、随任务提交。仓里同时有 Claude Code 时不一样：`.memory/` 是它的记忆的镜像，其他 agent 只读不写，要留下的事实按 carriers 的规矩写进规则文件或文档。
 
 完整规则在 [`agent/rules/memory.md`](agent/rules/memory.md)。
 

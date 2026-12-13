@@ -21,17 +21,17 @@ https://github.com/etherfunlab/workflow を読んで、ADOPT.md に従って私�
 - **repo の外の規則**：新規でも既存でも同じです。agent は user 単位と親 directory の規則 file を読みます。ある規則がそこにしかなければ、飛ばすかそれでも導入するかを尋ねます。飛ばした場合、他の人がこの repo を clone したとき、あるいは端末や agent を替えたとき、その規則はありません。
 - **更新**：導入後、repo に `.workflow.lock` ができ、導入した module と、対応する上流の commit が記録されます。etherfunlab/workflow をもう一度 agent に渡すと、その commit から最新版までの上流の変更を調べ、module ごとに説明します。了承した分だけ merge します。
 
-導入の際、agent はまずこの repo で作業する agent を尋ね、選ばれたすべてに向けて導入します。hook を使えるのは Claude Code だけです。
+導入の際、agent はまずこの repo で作業する agent を尋ね、選ばれたすべてに向けて導入します。hook は Claude Code の形式で導入します。
 
 | agent | 規則 | path 別の規則 | skills | hook | 上位 directory の雛形 | 状態 |
 |---|---|---|---|---|---|---|
 | Claude Code | CLAUDE.md が AGENTS.md を取り込む | `.claude/rules/` | `.claude/skills/` | あり | 直接読む | 検証済み |
 | Codex | AGENTS.md | AGENTS.md の一節として書く | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 検証済み |
-| Antigravity | AGENTS.md | `.agents/rules/` | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 公式文書に基づく実装で、実機では未検証 |
-| Grok | AGENTS.md | AGENTS.md の一節として書く。Claude Code と併用するときは `.claude/rules/` を読み、毎回すべて読み込む | `.agents/skills/`。`.claude/skills/` も読む | Claude Code の hook を実行する | repo 内の AGENTS.md に取り込む | 読み込みの挙動は実機で検証済み |
-| DeepSeek Harness | AGENTS.md | AGENTS.md の一節として書く | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 公式文書に基づく実装で、実機では未検証 |
+| Antigravity | AGENTS.md。GEMINI.md も読む | `.agents/rules/` | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 公式文書に基づく実装で、実機では未検証 |
+| Grok | AGENTS.md。CLAUDE.md も読む | AGENTS.md の一節として書く。Claude Code と併用するときは `.claude/rules/` を読み、毎回すべて読み込む | `.agents/skills/`。`.claude/skills/` も読む | Claude Code の hook を実行する | repo 内の AGENTS.md に取り込む | 読み込みの挙動は実機で検証済み |
+| DeepSeek Harness | AGENTS.md。CLAUDE.md も読む | AGENTS.md の一節として書く | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 公式文書に基づく実装で、実機では未検証 |
 
-複数の agent が同じ repo で作業する場合、skills の実体は一か所だけに置き、ほかの directory はそこへの link になります。path 別の規則は、対応していない agent が一つでもあれば、まとめて AGENTS.md の一節として書きます。
+複数の agent が同じ repo で作業する場合、skills の実体は一か所だけに置き、ほかの directory はそこへの link になります。path 別の規則は、その規則 file を読めない agent が一つでもあれば、まとめて AGENTS.md の一節として書きます。
 
 ## 能動的な雑音低減
 
