@@ -111,6 +111,7 @@ GitHub issue 太好用了。现在跨 repo 的问题，我都让 agent 开 issue
 | [engineering](modules/engineering/README.zh.md) | 工程姿态 | AGENTS.md 一节 |
 | [carriers](modules/carriers/README.zh.md) | 每句话写在哪 | AGENTS.md 一节 |
 | [memory](modules/memory/README.zh.md) | 记忆镜像进仓 | AGENTS.md 一节、`.memory/README.md`、`.githooks/`；同步 hook（仅 Claude Code） |
+| [agents](modules/agents/README.zh.md) | 几种 agent 同用一个仓时，规则副本与 skills 链接跟着源走 | `.githooks/` 下的同步脚本；改规则时触发的 hook（仅 Claude Code） |
 | [review](modules/review/README.zh.md) | 换一个模型家族审代码 | skill `codex-review` |
 | [publish](modules/publish/README.zh.md) | 成稿收尾三道工序；新功能的界面文案由 Gemini 出候选 | skills `doc-publish`、`doc-fact-check`、`doc-polish`、`doc-review`、`ui-copy-gemini`，`precheck.sh` |
 | [仓库模板](#仓库模板) + [ADOPT](ADOPT.md) | 项目骨架与接线流程 | 见下一节，外加 `.workflow.lock` |

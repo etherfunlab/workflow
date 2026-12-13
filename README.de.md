@@ -140,6 +140,7 @@ GitHub Issues sind großartig. Bei Problemen über Repo-Grenzen hinweg lasse ich
 | [engineering](modules/engineering/README.en.md) | Engineering-Haltung | ein Abschnitt in der AGENTS.md |
 | [carriers](modules/carriers/README.en.md) | Wo jeder Satz hingehört | ein Abschnitt in der AGENTS.md |
 | [memory](modules/memory/README.en.md) | Agent-Memory, ins Repo gespiegelt | ein Abschnitt in der AGENTS.md, `.memory/README.md`, `.githooks/`; Sync-Hook (nur Claude Code) |
+| [agents](modules/agents/README.en.md) | Regelkopien und Skill-Links, die ihrer Quelle folgen, wenn sich mehrere Agenten ein Repo teilen | ein Sync-Skript unter `.githooks/`; ein Hook, der bei Regeländerungen läuft (nur Claude Code) |
 | [review](modules/review/README.en.md) | Code-Review durch eine zweite Modellfamilie | Skill `codex-review` |
 | [publish](modules/publish/README.en.md) | Dreistufige Abschluss-Pipeline für Dokumente; Gemini entwirft die Oberflächentexte neuer Features | Skills `doc-publish`, `doc-fact-check`, `doc-polish`, `doc-review`, `ui-copy-gemini`, `precheck.sh` |
 | [Repo-Templates](#repo-templates) + [ADOPT](ADOPT.md) | Projektgerüste und der Ablauf zum Einbinden | siehe nächster Abschnitt, dazu `.workflow.lock` |

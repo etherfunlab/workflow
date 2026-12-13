@@ -142,6 +142,7 @@ GitHub の issue は本当に便利です。いまは repo をまたぐ問題が
 | [engineering](modules/engineering/README.en.md) | 開発姿勢 | AGENTS.md の一節 |
 | [carriers](modules/carriers/README.en.md) | 各文をどこに書くか | AGENTS.md の一節 |
 | [memory](modules/memory/README.en.md) | agent の memory を repo に写す | AGENTS.md の一節、`.memory/README.md`、`.githooks/`、同期 hook（Claude Code のみ） |
+| [agents](modules/agents/README.en.md) | 複数の agent が同じ repo で作業するとき、規則の写しと skills の link を元に追随させる | `.githooks/` の同期 script、規則の編集時に走る hook（Claude Code のみ） |
 | [review](modules/review/README.en.md) | 別の model 系列による code review | skill `codex-review` |
 | [publish](modules/publish/README.en.md) | 成稿の仕上げ三工程。新機能の画面文言は Gemini が候補を出す | skill `doc-publish`、`doc-fact-check`、`doc-polish`、`doc-review`、`ui-copy-gemini`、`precheck.sh` |
 | [repo の雛形](#repo-の雛形) + [ADOPT](ADOPT.md) | project の骨組みと組み込みの手順 | 次の節を参照。加えて `.workflow.lock` |
