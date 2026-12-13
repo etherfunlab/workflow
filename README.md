@@ -66,7 +66,7 @@ This repo follows Claude's constitutional AI approach: set down the principles, 
 
 ## Discipline
 
-The discipline is widely accepted engineering practice; follow it as written. The first table is the content of the [root-directory CLAUDE.md template](templates/dev-root/README.en.md), which goes in the directory above your repositories and applies to every one of them. The second table is what the [engineering module](modules/engineering/README.en.md) installs into each repository.
+The discipline is widely accepted engineering practice; follow it as written. The three tables go in three layers. The first is the content of the [root-directory CLAUDE.md template](templates/dev-root/README.en.md), which goes in a directory above all your repositories and applies to every one of them. The second is the content of the [product-root template](templates/product-root/README.en.md), which goes in the directory above one product's repositories. The third is what the [engineering module](modules/engineering/README.en.md) installs into each repository.
 
 **Cross-repo discipline**:
 
@@ -81,22 +81,27 @@ The discipline is widely accepted engineering practice; follow it as written. Th
 | Investigate first, then ask | A bug report sends you to the code and logs for the cause, not back to the user for confirmation; ask only at a real fork, with options |
 | Commit hygiene | Conventional Commits in English; never commit `.env` or secrets; agent shells are stateless, so use single-shot invocations such as `conda run`, never activate |
 
-**In-repo engineering posture**:
+**Posture shared within a product**:
 
 | Fact | In one line |
 |---|---|
 | KISS | Three similar blocks of code beat one premature abstraction; no extension points for requirements that do not exist |
 | One fact, one source | Each value, state or condition lives in one place; everything else derives |
+| Tune down, don't chase zero | Pushing errors toward zero fits this corpus's noise; a metric holding steady is not a to-do |
+| Delete cleanly | Removed code, config and docs leave no tombstone where they were; any explanation goes in the commit message. Changelogs, migrations and runbooks still record changes. Only something actually added back after removal keeps one line, "Do not re-add X: reason Y" |
+
+**In-repo engineering posture**:
+
+| Fact | In one line |
+|---|---|
 | Schema and interfaces from source | Schema comes from migration files, interfaces from code; documentation keeps no copies |
 | Reuse before adding | Look for an existing interface first; unsure between frontend and backend, ask |
-| Tune down, don't chase zero | Pushing errors toward zero fits this corpus's noise; a metric holding steady is not a to-do |
 | Releases, not branches | The release list says what is running; decide the rollback path before deploying |
 | Regressions by failing set | Compare the set of failing test names, not the count |
 | Contract before handler | Declare the interface contract before implementing it; generated API docs are artifacts, not the source of truth |
 | Foreign keys at table creation | A referencing column gets its FK in the migration that creates it; nullability and ON DELETE are one decision; index every FK |
-| Delete cleanly | Removed code, config and docs leave no tombstone where they were; any explanation goes in the commit message. Changelogs, migrations and runbooks still record changes. Only something actually added back after removal keeps one line, "Do not re-add X: reason Y" |
 
-One more rule is our own position rather than consensus, and it ships in the same module: **default-open, then ratchet the gate**. Open up scope, capabilities and permissions first, and tighten once you have seen the real ceiling and actual usage. Tightening raises a threshold (a condition, a tier, a cooldown, a cost) and never removes the capability. No pre-emptive tightening before a fallback has been tested. The open phase must record measurements.
+One more rule is our own position rather than consensus, and it ships in the product-root template: **default-open, then ratchet the gate**. Open up scope, capabilities and permissions first, and tighten once you have seen the real ceiling and actual usage. Tightening raises a threshold (a condition, a tier, a cooldown, a cost) and never removes the capability. No pre-emptive tightening before a fallback has been tested. The open phase must record measurements.
 
 ## At a glance
 
@@ -172,7 +177,8 @@ A new project always starts from `base`, with one template for its kind of proje
 |---|---|---|
 | `base` | every new project | an index-style AGENTS.md, a one-line `@AGENTS.md` CLAUDE.md, `docs/superpowers/` |
 | [frontend](templates/frontend/README.en.md) | frontend projects on Vue 3.5+ and Tailwind 4 | `DESIGN.md`, `FONTS.md`, `GRID.md`, `LOCALE.md`, `RELEASE.md`, `WRITER.md`, and a section merged into AGENTS.md; brings in the publish module |
-| [dev-root](templates/dev-root/README.en.md) | the directory above several repos | a CLAUDE.md in the parent directory (cross-repo discipline; auto-loaded by Claude Code only) |
+| [product-root](templates/product-root/README.en.md) | the directory above one product's repos | a CLAUDE.md in the parent directory (posture shared within the product, repo boundaries; auto-loaded by Claude Code only, so a public repo also gets the posture in its AGENTS.md) |
+| [dev-root](templates/dev-root/README.en.md) | a directory above all your repos | a CLAUDE.md in that directory (cross-repo discipline; auto-loaded by Claude Code only) |
 
 ## Supplementary skills
 
