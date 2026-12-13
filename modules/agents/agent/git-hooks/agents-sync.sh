@@ -5,6 +5,9 @@
 # Antigravity's frontmatter. The source is .claude/rules/; a copy is rewritten or
 # removed here and never edited by hand. A file in .agents/rules/ without the
 # generated line is someone's own rule and is left alone.
+# With project-scope skills and agents that read different directories, the one
+# real skills directory is linked from the other. A link or directory that is
+# not what it expects is reported and left alone.
 # Always exits 0: it runs from a hook and from pre-push, and must not block either.
 set -uo pipefail
 
@@ -79,5 +82,41 @@ if has claude-code && has antigravity; then
       echo "[agents] removed .agents/rules/$name"
     fi
   done
+fi
+
+# Project skills: one real directory; the directory of every other agent in use
+# is a relative link to it. grok reads both directories and needs neither made.
+if [ "$(jq -r '.skills_scope // empty' "$repo/.workflow.lock" 2>/dev/null)" = project ]; then
+  want_claude=no; want_agents=no
+  while IFS= read -r a; do
+    case "$a" in
+      "") ;;
+      claude-code) want_claude=yes ;;
+      grok) ;;
+      *) want_agents=yes ;;   # codex, antigravity, deepseek-harness, and any agent the table does not list
+    esac
+  done <<EOF_AGENTS
+$agents
+EOF_AGENTS
+  if [ "$want_claude" = yes ] && [ "$want_agents" = yes ]; then
+    real=""; n=0
+    for d in .claude/skills .agents/skills; do
+      if [ -d "$repo/$d" ] && [ ! -L "$repo/$d" ]; then real=$d; n=$((n+1)); fi
+    done
+    if [ "$n" -eq 2 ]; then
+      echo "[agents] two real skills directories (.claude/skills, .agents/skills); move one into the other, then run this again" >&2
+    elif [ "$n" -eq 1 ]; then
+      if [ "$real" = .claude/skills ]; then link=.agents/skills; else link=.claude/skills; fi
+      target="../$real"
+      if [ -L "$repo/$link" ]; then
+        at=$(readlink "$repo/$link")
+        [ "$at" = "$target" ] || echo "[agents] $link points at $at, expected $target; left as it is" >&2
+      elif [ -e "$repo/$link" ]; then
+        echo "[agents] $link exists and is not a directory or a link; left as it is" >&2
+      else
+        mkdir -p "$(dirname "$repo/$link")" && ln -s "$target" "$repo/$link" && echo "[agents] linked $link -> $target"
+      fi
+    fi
+  fi
 fi
 exit 0

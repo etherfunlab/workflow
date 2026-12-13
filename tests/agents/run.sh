@@ -79,4 +79,44 @@ t_out "without jq: no output" '^$' env PATH="$tmp/bin" "$sync_sh" "$repo"
 t_exit "without jq: exit 0" 0 env PATH="$tmp/bin" "$sync_sh" "$repo"
 t_true "without jq: nothing written" test ! -e "$repo/.agents/rules"
 
+# --- skills links ------------------------------------------------------------
+fresh; lockfile "$both"; mkdir -p "$repo/.claude/skills/x"; printf 'skill\n' > "$repo/.claude/skills/x/SKILL.md"
+out=$(run)
+t_true "existing .claude/skills: .agents/skills becomes a symlink" test -L "$repo/.agents/skills"
+t_out "the link is relative" '^\.\./\.claude/skills$' readlink "$repo/.agents/skills"
+t_true "the skill is readable through the link" test -f "$repo/.agents/skills/x/SKILL.md"
+t_out "the link is reported" '^\[agents\] linked \.agents/skills -> \.\./\.claude/skills$' printf '%s\n' "$out"
+t_out "second run prints nothing (links)" '^$' run
+
+fresh; lockfile "$both"; mkdir -p "$repo/.agents/skills/y"; run >/dev/null
+t_out "existing .agents/skills: .claude/skills links to it" '^\.\./\.agents/skills$' readlink "$repo/.claude/skills"
+
+fresh; lockfile "$both"; mkdir -p "$repo/.claude/skills/x" "$repo/.agents/skills/y"; out=$(run)
+t_out "two real directories are reported" 'two real skills directories' printf '%s\n' "$out"
+t_true "two real directories: neither becomes a link" bash -c '[ ! -L "$1/.claude/skills" ] && [ ! -L "$1/.agents/skills" ]' _ "$repo"
+
+fresh; lockfile "$both"; mkdir -p "$repo/.claude/skills/x" "$repo/.agents" "$repo/elsewhere"; ln -s ../elsewhere "$repo/.agents/skills"; out=$(run)
+t_out "a link to somewhere else is reported" '\.agents/skills points at \.\./elsewhere' printf '%s\n' "$out"
+t_out "a link to somewhere else is left" '^\.\./elsewhere$' readlink "$repo/.agents/skills"
+
+fresh; lockfile "$both"
+t_out "no skills directory: no output" '^$' run
+t_true "no skills directory: nothing created" bash -c '[ ! -e "$1/.claude/skills" ] && [ ! -e "$1/.agents" ]' _ "$repo"
+
+fresh; lockfile "$both" user; mkdir -p "$repo/.claude/skills/x"; run >/dev/null
+t_true "user scope: no link" test ! -e "$repo/.agents/skills"
+printf '{"agents":%s}\n' "$both" > "$repo/.workflow.lock"; run >/dev/null
+t_true "no skills_scope: no link" test ! -e "$repo/.agents/skills"
+
+fresh; lockfile '["codex","antigravity"]'; mkdir -p "$repo/.agents/skills/y"
+t_out "agents that share a directory: no output" '^$' run
+t_true "agents that share a directory: no .claude/skills" test ! -e "$repo/.claude/skills"
+
+fresh; lockfile '["claude-code","grok"]'; mkdir -p "$repo/.claude/skills/x"
+t_out "grok reads both directories: no output" '^$' run
+t_true "grok reads both directories: no link" test ! -e "$repo/.agents/skills"
+
+fresh; lockfile '["claude-code","some-other-agent"]'; mkdir -p "$repo/.claude/skills/x"; run >/dev/null
+t_true "an unlisted agent is linked like codex" test -L "$repo/.agents/skills"
+
 t_done agents
