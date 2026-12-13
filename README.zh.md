@@ -12,7 +12,7 @@
 
 ## 纪律
 
-纪律是公认的工程实践，照做就行。第一张表就是[根目录 CLAUDE.md 模板](templates/dev-root/README.zh.md)的内容，装在各仓上一层的目录里，对下面每个仓都生效；第二张表由 [engineering 模块](modules/engineering/README.zh.md)安装到各仓。
+纪律是公认的工程实践，照做就行。三张表分三层装：第一张是[根目录 CLAUDE.md 模板](templates/dev-root/README.zh.md)的内容，装在所有仓的上层目录，对下面每个仓都生效；第二张是 [product-root 模板](templates/product-root/README.zh.md)的内容，装在同一个产品的几个仓的上一层；第三张由 [engineering 模块](modules/engineering/README.zh.md)安装到各仓。
 
 **跨仓纪律**：
 
@@ -27,22 +27,27 @@
 | 先查后问 | 报 bug 先去代码、日志里找根因，不复述现象求确认；证据分叉才问，问就给选项 |
 | 提交卫生 | commit 用英文 Conventional Commits；`.env` 和 secrets 永不入库；agent 的 shell 无状态，用 `conda run` 这类单次调用，不用 activate |
 
-**仓内工程姿态**：
+**产品内共用的工程姿态**：
 
 | 事实 | 一句话 |
 |---|---|
 | KISS | 三处相似代码胜过一个早产的抽象；不为还没出现的需求留扩展点 |
 | 一个事实一个权威源 | 数值、状态、判定条件各定一处，其余一律派生 |
+| 调参降错不清零 | 逼近零是在拟合这批语料的噪声；指标持平不是待办 |
+| 删就删干净 | 删掉的代码、配置、文档不在原处留墓碑，要交代就写进 commit message；changelog、迁移、runbook 照常记录变更；删后真被加回来过的，才留一句「勿加回：X，原因 Y」 |
+
+**仓内工程姿态**：
+
+| 事实 | 一句话 |
+|---|---|
 | schema 与接口只认源码 | schema 以迁移文件为准，接口以代码为准，文档不存副本 |
 | 先复用再新增接口 | 加接口前先找现成的；拿不准放前端还是后端就先问 |
-| 调参降错不清零 | 逼近零是在拟合这批语料的噪声；指标持平不是待办 |
 | 看发布不看分支 | 线上跑的是哪一版看发布列表；部署前先想好回滚路径 |
 | 回归比失败集合 | 看失败用例的名字集合，不看条数 |
 | 契约先行 | 先声明接口契约再写实现；生成出来的 API 文档是产物，不是真相源 |
 | 外键建表时就定 | 引用列建表那次就加外键；可空性与 ON DELETE 一起定；每个外键配索引 |
-| 删就删干净 | 删掉的代码、配置、文档不在原处留墓碑，要交代就写进 commit message；changelog、迁移、runbook 照常记录变更；删后真被加回来过的，才留一句「勿加回：X，原因 Y」 |
 
-还有一条是我们的主张，不算公认，一并装在 engineering 模块里：**先放再收**。尺度、能力、权限先放开使用，看清真实上限和实际用法再收。收的是门槛（条件、档位、冷却、代价），不是把能力拔掉。没有实测过的兜底，不提前收紧。放开那一步要留下测量值。
+还有一条是我们的主张，不算公认，一并装在 product-root 模板里：**先放再收**。尺度、能力、权限先放开使用，看清真实上限和实际用法再收。收的是门槛（条件、档位、冷却、代价），不是把能力拔掉。没有实测过的兜底，不提前收紧。放开那一步要留下测量值。
 
 ## 心法速查
 
@@ -118,7 +123,8 @@ GitHub issue 太好用了。现在跨 repo 的问题，我都让 agent 开 issue
 |---|---|---|
 | `base` | 所有新项目 | 索引式的 AGENTS.md、只有一行 `@AGENTS.md` 的 CLAUDE.md、`docs/superpowers/` |
 | [frontend](templates/frontend/README.zh.md) | Vue 3.5+ 与 Tailwind 4 的前端项目 | `DESIGN.md`、`FONTS.md`、`GRID.md`、`LOCALE.md`、`RELEASE.md`、`WRITER.md`，AGENTS.md 并进一节；连带 publish 模块 |
-| [dev-root](templates/dev-root/README.zh.md) | 管着多个仓的上级目录 | 上一层目录的 CLAUDE.md（跨仓纪律；仅 Claude Code 自动载入） |
+| [product-root](templates/product-root/README.zh.md) | 同一个产品的几个仓的上级目录 | 上一层目录的 CLAUDE.md（产品内共用的工程姿态、仓的边界；仅 Claude Code 自动载入，公开仓另把工程姿态并进 AGENTS.md） |
+| [dev-root](templates/dev-root/README.zh.md) | 所有仓的上层目录 | 那个目录的 CLAUDE.md（跨仓纪律；仅 Claude Code 自动载入） |
 
 ## 补充 skills
 

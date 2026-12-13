@@ -1,6 +1,6 @@
 # Rules for every repository below this directory
 
-This file sits one directory above the repositories it governs (TODO: name the directory). Claude Code loads it for every repository underneath. Keep only cross-repo posture here; a rule for one repository lives in that repository. This directory is usually not a git repository: mirror this file into one with a hook for history (the rules-files module ships an example script), and never edit the mirror.
+This file sits in a directory above the repositories it governs, above any product-root directories (TODO: name the directory). Claude Code loads it for every repository underneath. Keep only posture shared across products here; a product's engineering posture lives in its product-root file, and a rule for one repository lives in that repository. This directory is usually not a git repository: mirror this file into one with a hook for history (the rules-files module ships an example script), and never edit the mirror.
 
 ## Production data
 

@@ -33,7 +33,7 @@ Claude Code でしか使えない部分（hook、`.claude/rules/` の path 別�
 
 ## 規律
 
-規律は広く認められた開発の実践なので、そのまま守れば十分です。一つ目の表は [root directory の CLAUDE.md 雛形](templates/dev-root/README.en.md)の内容で、各 repo の一つ上の directory に置き、配下のすべての repo に効きます。二つ目の表は [engineering module](modules/engineering/README.en.md) が各 repo に導入するものです。
+規律は広く認められた開発の実践なので、そのまま守れば十分です。三つの表は三つの階層に置きます。一つ目は [root directory の CLAUDE.md 雛形](templates/dev-root/README.en.md)の内容で、すべての repo の上位 directory に置き、配下のすべての repo に効きます。二つ目は [product-root 雛形](templates/product-root/README.en.md)の内容で、一つの製品の repo 群の一つ上の directory に置きます。三つ目は [engineering module](modules/engineering/README.en.md) が各 repo に導入するものです。
 
 **repo 横断の規律**：
 
@@ -48,22 +48,27 @@ Claude Code でしか使えない部分（hook、`.claude/rules/` の path 別�
 | 調べてから聞く | bug 報告を受けたら、現象を復唱して確認を求めず、code と log から根本原因を探す。証拠から二通りに読めて絞れないときだけ尋ね、尋ねるときは選択肢を付ける |
 | commit の作法 | commit は英語の Conventional Commits。`.env` と secrets は絶対に commit しない。agent の shell は状態を持たないので、`conda run` のような単発の呼び出しを使い、activate は使わない |
 
-**repo 内の開発姿勢**：
+**製品内で共有する開発姿勢**：
 
 | 事実 | 一言で |
 |---|---|
 | KISS | 似た code が三か所あるほうが、早すぎる抽象化より良い。まだ現れていない要求のために拡張点を残さない |
 | 事実ごとに正本は一つ | 数値・状態・判定条件はそれぞれ一か所に定め、残りはすべて派生させる |
+| 調整で誤りは減らしても、零は追わない | 零に近づけようとするのは、この corpus の雑音に合わせ込むこと。指標が横ばいなのは課題ではない |
+| 消すなら跡形もなく | 削除した code・設定・文書は、元の場所に墓標を残さない。説明が要るなら commit message に書く。changelog・migration・runbook は変更を通常どおり記録する。削除後に実際に戻されたものだけ、「再追加禁止：X、理由 Y」の一行を残す |
+
+**repo 内の開発姿勢**：
+
+| 事実 | 一言で |
+|---|---|
 | schema と API は source だけを正本とする | schema は migration file、API は code を正本とし、文書に副本を持たない |
 | API は足す前に再利用 | API を足す前に、まず既存のものを探す。frontend と backend のどちらに置くか迷ったら、先に聞く |
-| 調整で誤りは減らしても、零は追わない | 零に近づけようとするのは、この corpus の雑音に合わせ込むこと。指標が横ばいなのは課題ではない |
 | branch でなく release を見る | 本番でどの版が動いているかは release 一覧で確認する。deploy の前に、rollback の経路を決めておく |
 | regression は失敗集合で比べる | 失敗した test case の名前の集合を見る。件数は見ない |
 | 契約が先 | 実装の前に API の契約を宣言する。生成された API 文書は成果物であり、正本ではない |
 | foreign key は table 作成時に決める | 参照列には、その列を作る migration で foreign key を付ける。NULL 可否と ON DELETE は一緒に決める。すべての foreign key に index を付ける |
-| 消すなら跡形もなく | 削除した code・設定・文書は、元の場所に墓標を残さない。説明が要るなら commit message に書く。changelog・migration・runbook は変更を通常どおり記録する。削除後に実際に戻されたものだけ、「再追加禁止：X、理由 Y」の一行を残す |
 
-もう一つ、広く合意されたものではなく私たち独自の主張である規則があり、同じ engineering module で導入されます：**先に開けて、あとで絞る**。範囲・能力・権限はまず開放して走らせ、実際の上限と使われ方を見極めてから絞ります。絞るのは閾値（条件・段階・冷却期間・費用）であって、能力を取り外すことではありません。実測済みの fallback がないうちは、先回りして絞りません。開放する段階では、必ず計測値を残します。
+もう一つ、広く合意されたものではなく私たち独自の主張である規則があり、product-root 雛形で導入されます：**先に開けて、あとで絞る**。範囲・能力・権限はまず開放して走らせ、実際の上限と使われ方を見極めてから絞ります。絞るのは閾値（条件・段階・冷却期間・費用）であって、能力を取り外すことではありません。実測済みの fallback がないうちは、先回りして絞りません。開放する段階では、必ず計測値を残します。
 
 ## 心得早見表
 
@@ -139,7 +144,8 @@ GitHub の issue は本当に便利です。いまは repo をまたぐ問題が
 |---|---|---|
 | `base` | すべての新規 project | 索引型の AGENTS.md、`@AGENTS.md` の一行だけが入った CLAUDE.md、`docs/superpowers/` |
 | [frontend](templates/frontend/README.en.md) | Vue 3.5+ と Tailwind 4 の frontend project | `DESIGN.md`、`FONTS.md`、`GRID.md`、`LOCALE.md`、`RELEASE.md`、`WRITER.md`、AGENTS.md に merge される一節。publish module も併せて導入 |
-| [dev-root](templates/dev-root/README.en.md) | 複数の repo を束ねる親 directory | 親 directory の CLAUDE.md（repo 横断の規律。自動で読み込まれるのは Claude Code のみ） |
+| [product-root](templates/product-root/README.en.md) | 一つの製品の repo 群を束ねる親 directory | 親 directory の CLAUDE.md（製品内で共有する開発姿勢と repo の境界。自動で読み込まれるのは Claude Code のみなので、公開 repo は開発姿勢を AGENTS.md にも取り込む） |
+| [dev-root](templates/dev-root/README.en.md) | すべての repo の上位 directory | その directory の CLAUDE.md（repo 横断の規律。自動で読み込まれるのは Claude Code のみ） |
 
 ## 補足 skill
 

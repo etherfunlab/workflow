@@ -30,14 +30,15 @@ Modules cite principles by number in `module.json`: 2 Constraints first, 3 Code 
 1. **Modules.** Show a table: name, one line on what it does, the principles it comes from, **[CC]** when it needs Claude Code. When a chosen module has `depends_on`, add those modules and say so. List `skills/` separately as supplementary skills.
 2. **Templates.** List each `templates/*/` other than `base`, one line each, and ask which to add. A new project always gets `base`; an existing project gets only the templates chosen here. When a chosen template's "Dependencies" section names a module, add that module and say so, as for `depends_on`.
 3. **Language** of rule text and template files: Chinese or English.
-4. **Skill location**, only when a chosen module installs skills: project (`.claude/skills/`, committed and shared; Codex: `.agents/skills/`) or user (`~/.claude/skills/`; Codex: `~/.agents/skills/`).
-5. **Optional hooks [CC]:** each entry in the chosen modules' `hooks` with `"optional": true`.
+4. **Placement [CC]**, only when `dev-root` or `product-root` is chosen: whether the target is public (people outside the team clone it), and, for `dev-root`, which directory above the target it goes in. Offer `<target>/../..` when `product-root` is also chosen, else `<target>/..`.
+5. **Skill location**, only when a chosen module installs skills: project (`.claude/skills/`, committed and shared; Codex: `.agents/skills/`) or user (`~/.claude/skills/`; Codex: `~/.agents/skills/`).
+6. **Optional hooks [CC]:** each entry in the chosen modules' `hooks` with `"optional": true`.
 
-Then ask for each `placeholders` key of the chosen modules, offering its `default`; `<skills-dir>` in a default means the skill location chosen in question 4. When an answer names a path that does not exist in the target, say so in the change list. Check each `requires` command with `command -v`; report missing ones with an install hint and do not install them yourself.
+Then ask for each `placeholders` key of the chosen modules, offering its `default`; `<skills-dir>` in a default means the skill location chosen in question 5. When an answer names a path that does not exist in the target, say so in the change list. Check each `requires` command with `command -v`; report missing ones with an install hint and do not install them yourself.
 
 ## 3. Show the change list, then wait
 
-List every file you will create or change, one line each saying what goes in, merges into existing files included. For each module rule that conflicts with an existing rule, quote both and ask which to keep. For each module rule the target already has in substance (anywhere in the target, including `@`-imported files), say you will skip it. For each module rule found only in a file outside the target (section 1, step 4), quote that file's rule and ask whether to skip the module rule or install it anyway: a teammate, another machine or another agent does not load that file. Write nothing until the user says yes.
+List every file you will create or change, one line each saying what goes in, merges into existing files included. For each module rule that conflicts with an existing rule, quote both and ask which to keep; the rules of `dev-root` and `product-root` count as module rules here and in what follows, checked against the file they are written to: a rule the target already has is still written to the parent file, and the target keeps its own copy. For each module rule the target already has in substance (anywhere in the target, including `@`-imported files), say you will skip it. For each module rule found only in a file outside the target (section 1, step 4), quote that file's rule and ask whether to skip the module rule or install it anyway: a teammate, another machine or another agent does not load that file. Write nothing until the user says yes.
 
 ## 4. Apply
 
@@ -45,7 +46,8 @@ List every file you will create or change, one line each saying what goes in, me
 
 - The AGENTS.md of a template other than `base` is never copied as a file. It merges into the target's main rule file (defined under Rules below): its rows join the table under the same `##` heading, numbered after the rows already there; when that file has no such table, add the table under that heading, creating the heading only when it is missing. Its other `##` sections are appended; when that file already has a section with the same heading, merge into it as for module rules: skip what it already says in substance, and ask on a conflict.
 - Every other file is copied when the target lacks it. A file the target already has is skipped and named in the report.
-- `dev-root` is the exception to "same path": its CLAUDE.md goes to the directory above the target (`<target>/../CLAUDE.md`), never into the target — Claude Code loads parent-directory rule files for every repository underneath. When that file already exists, merge into it as for module rules. **[CC]** only: other agents do not read parent directories, so for them merge the rules the user wants into the target's AGENTS.md instead. The parent directory is usually not a git repository; offer the rules-files mirror hook for history.
+- `product-root` and `dev-root` are the exceptions to "same path": **[CC]** their CLAUDE.md goes above the target, never into it — Claude Code loads parent-directory rule files for every repository underneath. `product-root` goes to `<target>/../CLAUDE.md`; `dev-root` goes to the directory chosen in section 2. When the file already exists, merge into it as for module rules. Those directories are usually not git repositories; offer the rules-files mirror hook for history.
+- Some readers of the target never load those files: other agents do not read parent directories, and people who clone a public target do not have them. When `product-root` is chosen and the target is public, also merge its `## Engineering` section into the target's main rule file under the same heading. Another agent writes no parent file; it merges `product-root`'s `## Engineering` section, when chosen, and the `dev-root` rules the user wants, when chosen, into the target's main rule file instead.
 - `TODO:` marks a blank the team fills later. Keep each one as it is.
 
 **Rules** (`rules` in `module.json`):
@@ -95,13 +97,14 @@ JSON at the target's root, committed with the target:
   "modules": {
     "templates/base": { "files": ["AGENTS.md", "CLAUDE.md", "docs/superpowers/specs/"] },
     "templates/frontend": { "files": ["DESIGN.md", "LOCALE.md", "AGENTS.md#Frontend"] },
-    "engineering": { "files": ["AGENTS.md#Engineering"], "skipped": ["KISS: kept the user's rule on early abstraction"] },
+    "engineering": { "files": ["AGENTS.md#Engineering"], "skipped": ["Contract before handler: kept the user's rule on generated schemas"] },
+    "templates/product-root": { "files": ["../CLAUDE.md"], "skipped": ["KISS: kept the user's rule on early abstraction"] },
     "publish": { "files": [".claude/skills/doc-publish/", ".claude/skills/doc-fact-check/"] }
   }
 }
 ```
 
-`files` lists everything you created or changed for each module; files from `templates/<name>/` go under `"templates/<name>"`. A section merged into a file is written `path#Heading`. `skipped` (optional) names each rule you left out and why, so an update does not offer it again; a rule left to a file outside the target names that file. Write `skills_scope` only when a chosen module installs skills. A module's own `commit` (optional) overrides the top-level one; section 7 sets it when the user declines that module's upstream changes. Insert no markers into rule files; the lock is the only record of where things came from.
+`files` lists everything you created or changed for each module; files from `templates/<name>/` go under `"templates/<name>"`. A section merged into a file is written `path#Heading`. A template written above the target is listed by its path relative to the target (`../CLAUDE.md`, `../../CLAUDE.md`); when its section is also merged into the target, list that too (`AGENTS.md#Engineering`). `skipped` (optional) names each rule you left out and why, so an update does not offer it again; a rule left to a file outside the target names that file. Write `skills_scope` only when a chosen module installs skills. A module's own `commit` (optional) overrides the top-level one; section 7 sets it when the user declines that module's upstream changes. Insert no markers into rule files; the lock is the only record of where things came from.
 
 ## 6. Report
 
@@ -115,8 +118,9 @@ JSON at the target's root, committed with the target:
 ## 7. Update
 
 1. Read `.workflow.lock`. For each installed module run `git -C <upstream> diff <commit>..HEAD -- modules/<name> skills/<name>`, and for each `templates/<name>` key the same command on that path, where `<commit>` is the module's own `commit` when it has one, else the top-level `commit`. Paths renamed upstream are diffed under both names, so removals show up too: `template` and `templates/base` for the lock key `template` (rename that key to `templates/base`), and `extras/<name>` and `skills/<name>` for a supplementary skill.
+   When a module's diff removes a rule, look for it in upstream `templates/*/` at HEAD; a rule found there moved into that template.
 2. Summarize the changes per module in plain words: rule added, rule removed, wording changed, placeholder added, file renamed.
-3. Ask whether to apply each module's changes. A rule removed upstream is removed from the target only with a yes. A rule listed in `skipped` is not offered again unless it changed upstream.
+3. Ask whether to apply each module's changes. A rule removed upstream is removed from the target only with a yes. A rule that moved from a module into a template is reported as moved, not removed, and offered with that template; when the template needs placement, ask the placement question of section 2 first. When the user takes the template, install it as in section 4, which says where the rule stays in the target as well. When the user declines it, the rule stays in the target as it is and is added to the module's `skipped` as "moved to templates/<name>, declined", so the template is offered again only when it changes. A rule listed in `skipped` is not offered again unless it changed upstream.
 4. Apply as in section 4, merging by meaning into the sections the lock lists and keeping the user's own edits to those sections, filled `TODO:` blanks included.
 5. Set the top-level `commit` to upstream HEAD and update `adopted_at`, and `files` when they changed. For each module whose changes the user declined, set its own `commit` to the commit it was last updated from, so the next update offers those changes again; remove a module's own `commit` once its changes are applied.
 6. Report as in section 6.

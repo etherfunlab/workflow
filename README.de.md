@@ -31,7 +31,7 @@ Dieses Repo folgt dem Constitutional-AI-Ansatz von Claude: erst die Prinzipien a
 
 ## Disziplin
 
-Die Disziplin ist allgemein anerkannte Engineering-Praxis; halte dich genau daran. Die erste Tabelle ist der Inhalt des [CLAUDE.md-Templates fürs Verzeichnis über deinen Repos](templates/dev-root/README.en.md). Es liegt im Verzeichnis über deinen Repos und gilt für jedes davon. Die zweite Tabelle zeigt, was das [Modul engineering](modules/engineering/README.en.md) in jedes Repo installiert.
+Die Disziplin ist allgemein anerkannte Engineering-Praxis; halte dich genau daran. Die drei Tabellen liegen auf drei Ebenen. Die erste ist der Inhalt des [CLAUDE.md-Templates fürs Verzeichnis über deinen Repos](templates/dev-root/README.en.md); es liegt in einem Verzeichnis über all deinen Repos und gilt für jedes davon. Die zweite ist der Inhalt des [Templates product-root](templates/product-root/README.en.md); es liegt im Verzeichnis über den Repos eines Produkts. Die dritte zeigt, was das [Modul engineering](modules/engineering/README.en.md) in jedes Repo installiert.
 
 **Repo-übergreifende Disziplin**:
 
@@ -46,22 +46,27 @@ Die Disziplin ist allgemein anerkannte Engineering-Praxis; halte dich genau dara
 | Erst nachforschen, dann fragen | Bei einem Bug-Report suchst du die Ursache in Code und Logs, statt dir die Symptome vom Nutzer bestätigen zu lassen; gefragt wird nur an einer echten Weggabelung, mit Optionen |
 | Commit-Hygiene | Conventional Commits auf Englisch; `.env` und Secrets werden nie committet; die Shell eines Agenten ist zustandslos, also Einzelaufrufe wie `conda run`, nie activate |
 
-**Engineering-Haltung im Repo**:
+**Gemeinsame Haltung innerhalb eines Produkts**:
 
 | Fakt | In einem Satz |
 |---|---|
 | KISS | Drei ähnliche Codeblöcke sind besser als eine verfrühte Abstraktion; keine Erweiterungspunkte für Anforderungen, die es nicht gibt |
 | Ein Fakt, eine Quelle | Jeder Wert, Zustand und jede Bedingung lebt an genau einer Stelle; alles andere wird abgeleitet |
+| Fehler senken, nicht auf null jagen | Fehler gegen null zu treiben heißt, das Rauschen dieses Korpus zu fitten; eine gleichbleibende Metrik ist kein To-do |
+| Sauber löschen | Gelöschter Code, gelöschte Konfiguration und Doku hinterlassen keinen Grabstein an der alten Stelle; Erklärungen gehören in die Commit-Message. Changelogs, Migrationen und Runbooks halten Änderungen weiter fest. Nur was nach dem Löschen tatsächlich wieder hinzugefügt wurde, behält eine Zeile: „Nicht wieder hinzufügen: X, Grund Y“ |
+
+**Engineering-Haltung im Repo**:
+
+| Fakt | In einem Satz |
+|---|---|
 | Schema und Schnittstellen aus dem Quellcode | Das Schema kommt aus den Migrationsdateien, die Schnittstellen aus dem Code; die Doku führt keine Kopien |
 | Erst wiederverwenden, dann ergänzen | Erst nach einer vorhandenen Schnittstelle suchen; unklar, ob Frontend oder Backend: fragen |
-| Fehler senken, nicht auf null jagen | Fehler gegen null zu treiben heißt, das Rauschen dieses Korpus zu fitten; eine gleichbleibende Metrik ist kein To-do |
 | Releases statt Branches | Welche Version läuft, sagt die Release-Liste; den Rollback-Pfad vor dem Deploy festlegen |
 | Regressionen an der Fehlermenge | Die Menge der fehlschlagenden Testnamen vergleichen, nicht die Anzahl |
 | Contract vor Handler | Erst den Schnittstellen-Contract deklarieren, dann implementieren; generierte API-Doku ist ein Artefakt, nicht die Quelle der Wahrheit |
 | Fremdschlüssel beim Anlegen der Tabelle | Eine referenzierende Spalte bekommt ihren FK in der Migration, die sie anlegt; Nullbarkeit und ON DELETE sind eine gemeinsame Entscheidung; jeden FK indizieren |
-| Sauber löschen | Gelöschter Code, gelöschte Konfiguration und Doku hinterlassen keinen Grabstein an der alten Stelle; Erklärungen gehören in die Commit-Message. Changelogs, Migrationen und Runbooks halten Änderungen weiter fest. Nur was nach dem Löschen tatsächlich wieder hinzugefügt wurde, behält eine Zeile: „Nicht wieder hinzufügen: X, Grund Y“ |
 
-Eine weitere Regel ist unsere eigene Position und kein Konsens; sie kommt im selben Modul mit: **erst öffnen, dann die Schwelle nachziehen**. Umfang, Fähigkeiten und Berechtigungen zuerst freigeben und erst einschränken, wenn die echte Obergrenze und die tatsächliche Nutzung bekannt sind. Angezogen wird eine Schwelle (Bedingung, Stufe, Cooldown, Kosten), nie wird die Fähigkeit selbst entfernt. Keine vorsorgliche Verschärfung, bevor ein Fallback getestet ist. Die offene Phase muss Messwerte erfassen.
+Eine weitere Regel ist unsere eigene Position und kein Konsens; sie kommt mit dem Template product-root: **erst öffnen, dann die Schwelle nachziehen**. Umfang, Fähigkeiten und Berechtigungen zuerst freigeben und erst einschränken, wenn die echte Obergrenze und die tatsächliche Nutzung bekannt sind. Angezogen wird eine Schwelle (Bedingung, Stufe, Cooldown, Kosten), nie wird die Fähigkeit selbst entfernt. Keine vorsorgliche Verschärfung, bevor ein Fallback getestet ist. Die offene Phase muss Messwerte erfassen.
 
 ## Auf einen Blick
 
@@ -137,7 +142,8 @@ Ein neues Projekt beginnt immer mit `base`, darüber kommt ein Template für die
 |---|---|---|
 | `base` | jedes neue Projekt | eine indexartige AGENTS.md, eine CLAUDE.md mit der einzigen Zeile `@AGENTS.md`, `docs/superpowers/` |
 | [frontend](templates/frontend/README.en.md) | Frontend-Projekte mit Vue 3.5+ und Tailwind 4 | `DESIGN.md`, `FONTS.md`, `GRID.md`, `LOCALE.md`, `RELEASE.md`, `WRITER.md` und ein in die AGENTS.md gemergter Abschnitt; bringt das Modul publish mit |
-| [dev-root](templates/dev-root/README.en.md) | das Verzeichnis über mehreren Repos | eine CLAUDE.md im übergeordneten Verzeichnis (Repo-übergreifende Disziplin; wird nur von Claude Code automatisch geladen) |
+| [product-root](templates/product-root/README.en.md) | das Verzeichnis über den Repos eines Produkts | eine CLAUDE.md im übergeordneten Verzeichnis (gemeinsame Haltung im Produkt, Repo-Grenzen; wird nur von Claude Code automatisch geladen, deshalb bekommt ein öffentliches Repo die Haltung auch in seine AGENTS.md) |
+| [dev-root](templates/dev-root/README.en.md) | ein Verzeichnis über all deinen Repos | eine CLAUDE.md in diesem Verzeichnis (Repo-übergreifende Disziplin; wird nur von Claude Code automatisch geladen) |
 
 ## Ergänzende Skills
 
