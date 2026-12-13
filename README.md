@@ -188,6 +188,7 @@ GitHub issues are great. For cross-repo problems, I have one agent open an issue
 | [engineering](modules/engineering/README.en.md) | Engineering posture | a section in AGENTS.md |
 | [carriers](modules/carriers/README.en.md) | Where each sentence goes | a section in AGENTS.md |
 | [memory](modules/memory/README.en.md) | Agent memory mirrored into the repo | a section in AGENTS.md, `.memory/README.md`, `.githooks/`; sync hook (Claude Code only) |
+| [agents](modules/agents/README.en.md) | Rule copies and skills links that follow their source when several agents share a repo | a sync script under `.githooks/`; a hook that runs on rule edits (Claude Code only) |
 | [review](modules/review/README.en.md) | Code review by a second model family | skill `codex-review` |
 | [publish](modules/publish/README.en.md) | Three-stage finishing pipeline for docs; Gemini drafts the interface copy of new features | skills `doc-publish`, `doc-fact-check`, `doc-polish`, `doc-review`, `ui-copy-gemini`, `precheck.sh` |
 | [Repo templates](#repo-templates) + [ADOPT](ADOPT.md) | Project skeletons and the wiring procedure | see the next section, plus `.workflow.lock` |
