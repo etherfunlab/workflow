@@ -52,6 +52,9 @@ r=$tmp/badagent; mkrepo $r; lock $r "${multi/\"antigravity\"/\"Anti Gravity\"}"
 t_out "agent id format validated" "agents: 'Anti Gravity' is not a valid id" python3 "$cl" "$r"
 r=$tmp/dupagent; mkrepo $r; lock $r "${multi/\"antigravity\"/\"claude-code\"}"
 t_out "duplicate agent id reported" "agents lists 'claude-code' twice" python3 "$cl" "$r"
+r=$tmp/listagent; mkrepo $r; lock $r "${multi/\"antigravity\"/[\"x\"]}"
+t_out "non-string agent entry reported" "is not a valid id" python3 "$cl" "$r"
+t_no_out "non-string agent entry does not crash" "Traceback" python3 "$cl" "$r"
 
 d=$tmp/prep; "$root/tests/adopt/prepare.sh" existing "$d" >/dev/null
 t_true "prepare copies fixture" test -f "$d/docs/team-rules.md"
