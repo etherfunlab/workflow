@@ -9,3 +9,4 @@
 ## Other agents
 
 - There is no auto-memory. `.memory/` is this repo's agent memory: `.memory/MEMORY.md` is the index, one fact per file, one line per fact in the index. Edit it directly and commit it with the task that changed it.
+- When Claude Code also works in this repo, `.memory/` is the mirror of its memory instead: read it, never write it. A fact worth keeping goes into a rule file or a document, where the carriers rules put it.
