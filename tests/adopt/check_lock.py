@@ -7,8 +7,28 @@ import re
 import sys
 from pathlib import Path
 
-KEYS = ("upstream", "commit", "adopted_at", "language", "agent", "modules")
+KEYS = ("upstream", "commit", "adopted_at", "language", "modules")
 SKILL_PATH = re.compile(r"(^|/)skills/")
+AGENT_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
+
+
+def agents_of(lock: dict) -> list[str]:
+    """The agents a lock names: the `agents` list, or the legacy `agent` string as a one-element list."""
+    if "agents" in lock:
+        a = lock["agents"]
+        return list(a) if isinstance(a, list) and all(isinstance(x, str) for x in a) else []
+    return [lock["agent"]] if isinstance(lock.get("agent"), str) else []
+
+
+def check_agents(lock: dict) -> list[str]:
+    if "agents" not in lock and "agent" not in lock:
+        return ["missing key: agents"]
+    if "agents" in lock and "agent" in lock:
+        return ["agent and agents are both set: use agents, not both"]
+    if "agents" in lock and not (isinstance(lock["agents"], list) and lock["agents"]):
+        return ["agents must be a non-empty list"]
+    names = lock["agents"] if "agents" in lock else [lock["agent"]]
+    return [f"agents: {x!r} is not a valid id" for x in names if not (isinstance(x, str) and AGENT_ID.fullmatch(x))]
 
 
 def check_lock(repo: Path) -> list[str]:
@@ -21,7 +41,8 @@ def check_lock(repo: Path) -> list[str]:
         return [f".workflow.lock is not valid JSON: {e}"]
     errs = [f"missing key: {k}" for k in KEYS if k not in lock]
     if errs:
-        return errs
+        return errs + check_agents(lock)
+    errs += check_agents(lock)
     if not re.fullmatch(r"[0-9a-f]{40}", str(lock["commit"])):
         errs.append("commit must be a 40-char lowercase hex sha")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(lock["adopted_at"])):
