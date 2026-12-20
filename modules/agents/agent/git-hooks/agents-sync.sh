@@ -4,6 +4,10 @@
 #
 # Rules: with claude-code and antigravity both listed, every .md under
 # .claude/rules/ gets a copy in .agents/rules/ with Antigravity's frontmatter.
+# A rule with paths becomes `trigger: model_decision` with a description that
+# names those paths: the Antigravity CLI does not load `trigger: glob` rules,
+# and it does show a model_decision rule's description to the model, which
+# then opens the rule when it works with such files.
 # The source is .claude/rules/; a copy is rewritten or removed here and never
 # edited by hand. A file in .agents/rules/ that is not this script's copy of
 # that source is someone's own rule: it is reported and left alone.
@@ -24,7 +28,6 @@ agents=$(agents_list "$repo") || exit 0
 has() { printf '%s\n' "$agents" | grep -qx -- "$1"; }
 
 # render <source file> <path under .claude/rules>: the Antigravity copy on stdout.
-# Exit 3: a glob still holds a comma, which globs: cannot carry.
 # Exit 4: the source has a paths key this cannot read; writing the rule without
 #         its scope would load it everywhere, so no copy is written.
 render() {
@@ -65,15 +68,6 @@ sub split_top {
   push @out, $cur;
   return grep { length } map { unquote($_) } @out;
 }
-# {a,b} alternation becomes one glob per alternative.
-sub expand {
-  my $g = shift;
-  if ($g =~ /\A(.*?)\{([^{}]*,[^{}]*)\}(.*)\z/s) {
-    my ($pre, $alts, $post) = ($1, $2, $3);
-    return map { expand("$pre$_$post") } split /,/, $alts, -1;
-  }
-  return ($g);
-}
 
 my (@globs, $has_paths);
 my @lines = split /\n/, $fm;
@@ -97,18 +91,19 @@ for my $i (0 .. $#lines) {
   }
   last;
 }
-my %seen; @globs = grep { length and !$seen{$_}++ } map { expand($_) } @globs;
+my %seen; @globs = grep { length and !$seen{$_}++ } @globs;
 exit 4 if $has_paths and !@globs;
-exit 3 if grep { /,/ } @globs;
 
 (my $scan = $body) =~ s/^(```|~~~).*?^\1[^\n]*$//msg;   # a # line inside a code fence is not a title
 my ($desc) = $scan =~ /^#[ \t]+(.+?)[ \t]*$/m;
 unless (defined $desc) { ($desc = $rel) =~ s/\.md\z// }
-s/(["\\])/\\$1/g for $desc, @globs;
+if (@globs) {
+  $desc .= "." unless $desc =~ /[.!?\x{3002}\x{FF01}\x{FF1F}]\z/;
+  $desc .= " Apply when working with files that match: " . join(", ", @globs);
+}
+$desc =~ s/(["\\])/\\$1/g;
 $body =~ s/\A\n+//;
-print "---\n";
-print @globs ? "trigger: glob\nglobs: \"" . join(", ", @globs) . "\"\n" : "trigger: always_on\n";
-print "description: \"$desc\"\n---\n";
+print "---\n", (@globs ? "trigger: model_decision\n" : "trigger: always_on\n"), "description: \"$desc\"\n---\n\n";
 print "<!-- Generated from .claude/rules/$rel by agents-sync.sh. Edit that file, not this one. -->\n\n$body";
 PERL
 }
@@ -137,7 +132,6 @@ if has claude-code && has antigravity; then
       if ! cmp -s "$new" "$copy" && mv "$new" "$copy"; then echo "[agents] wrote .agents/rules/$name"; fi
     else
       case "$rc" in
-        3) echo "[agents] .claude/rules/$rel: a glob with a comma cannot be written in globs; no copy written" >&2 ;;
         4) echo "[agents] .claude/rules/$rel: could not read its paths; no copy written" >&2 ;;
         *) echo "[agents] .claude/rules/$rel: could not be read; no copy written" >&2 ;;
       esac

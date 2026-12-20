@@ -48,7 +48,7 @@
 |---|---|---|---|---|---|---|
 | Claude Code | CLAUDE.md，引入 AGENTS.md | `.claude/rules/` | `.claude/skills/` | 有 | 直接读 | 已验证 |
 | Codex | AGENTS.md | 写成 AGENTS.md 的一节 | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 已验证 |
-| Antigravity | AGENTS.md，也读 GEMINI.md | `.agents/rules/` | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 按官方文档实现，未在真机验证 |
+| Antigravity | AGENTS.md，也读 GEMINI.md | `.agents/rules/`，模型按描述决定是否读 | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 已在真机验证（CLI 1.6.1） |
 | Grok | AGENTS.md，也读 CLAUDE.md | 写成 AGENTS.md 的一节；与 Claude Code 同用时读 `.claude/rules/`，每次会话全部载入 | `.agents/skills/`，也读 `.claude/skills/` | 会执行 Claude Code 的 hooks | 并进仓内的 AGENTS.md | 读取行为已在真机验证 |
 | DeepSeek Harness | AGENTS.md，也读 CLAUDE.md | 写成 AGENTS.md 的一节 | `.agents/skills/` | 无 | 并进仓内的 AGENTS.md | 按官方文档实现，未在真机验证 |
 
@@ -73,7 +73,7 @@ The agent first asks which agents work in the repository and installs for all of
 |---|---|---|---|---|---|---|
 | Claude Code | CLAUDE.md, which imports AGENTS.md | `.claude/rules/` | `.claude/skills/` | yes | read directly | verified |
 | Codex | AGENTS.md | a section in AGENTS.md | `.agents/skills/` | no | merged into the repo's AGENTS.md | verified |
-| Antigravity | AGENTS.md; also reads GEMINI.md | `.agents/rules/` | `.agents/skills/` | no | merged into the repo's AGENTS.md | implemented from the official documentation, not yet verified on a real machine |
+| Antigravity | AGENTS.md; also reads GEMINI.md | `.agents/rules/`, opened by the model from a description | `.agents/skills/` | no | merged into the repo's AGENTS.md | verified on a real machine (CLI 1.6.1) |
 | Grok | AGENTS.md; also reads CLAUDE.md | a section in AGENTS.md; beside Claude Code it reads `.claude/rules/` and loads all of it in every session | `.agents/skills/`; also reads `.claude/skills/` | runs Claude Code's hooks | merged into the repo's AGENTS.md | what it loads was verified on a real machine |
 | DeepSeek Harness | AGENTS.md; also reads CLAUDE.md | a section in AGENTS.md | `.agents/skills/` | no | merged into the repo's AGENTS.md | implemented from the official documentation, not yet verified on a real machine |
 
