@@ -205,6 +205,8 @@ src flowcomment '---\npaths: ["a/**", "b/**"] # note\n---\n# T\n'
 src flowlines '---\npaths: [\n  "a/**",\n  "b/**"\n]\n---\n# T\n'
 src flowbrace '---\npaths: [src/*.{ts,tsx}]\n---\n# T\n'
 src commascalar '---\npaths: src/**/*.ts, lib/**/*.ts\n---\n# T\n'
+src commadup '---\npaths: a/**, a/**\n---\n# T\n'
+src fullwidth '---\npaths:\n  - "a/**"\n---\n# 完成！\n'
 src quotedkey '---\n"paths": "src/**"\n---\n# T\n'
 src escapes '---\npaths:\n  - '"'"'src/\\[id\\]/**'"'"'\n---\n# T\n'
 src fence '---\npaths:\n  - "a/**"\n---\n```sh\n# not a title\n```\n\n# Real title\n'
@@ -223,6 +225,8 @@ t_out "comment after an inline list" 'that match: a/\*\*, b/\*\*"$' globs flowco
 t_out "inline list over several lines" 'that match: a/\*\*, b/\*\*"$' globs flowlines
 t_out "braces inside an inline list" 'that match: src/\*\.\{ts,tsx\}"$' globs flowbrace
 t_out "comma-separated scalar" 'that match: src/\*\*/\*\.ts, lib/\*\*/\*\.ts"$' globs commascalar
+t_out "a comma-separated scalar is split, so a repeated path appears once" 'that match: a/\*\*"$' globs commadup
+t_out "a title ending in full-width punctuation gets no extra period" '^description: "完成！ Apply' globs fullwidth
 t_out "quoted paths key" 'that match: src/\*\*"$' globs quotedkey
 t_out "backslashes are escaped for YAML" 'that match: src/\\\\\[id\\\\\]/\*\*"$' globs escapes
 t_out "a heading inside a code fence is not the description" '^description: "Real title\. Apply' cat "$repo/.agents/rules/fence.md"

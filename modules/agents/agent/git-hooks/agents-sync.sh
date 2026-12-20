@@ -98,7 +98,7 @@ exit 4 if $has_paths and !@globs;
 my ($desc) = $scan =~ /^#[ \t]+(.+?)[ \t]*$/m;
 unless (defined $desc) { ($desc = $rel) =~ s/\.md\z// }
 if (@globs) {
-  $desc .= "." unless $desc =~ /[.!?\x{3002}]\z/;
+  $desc .= "." unless $desc =~ /[.!?\x{3002}\x{FF01}\x{FF1F}]\z/;
   $desc .= " Apply when working with files that match: " . join(", ", @globs);
 }
 $desc =~ s/(["\\])/\\$1/g;
