@@ -41,11 +41,11 @@ Each candidate comes with its location, the rule text, the reason and a proposed
 
 ## After a checkup: `/doctor prompt-audit`
 
-A checkup compares rules with the harness's system prompt. Rule files also go stale in a second way: their wording was written for an older model. The capitalized emphasis, step-by-step scripts and runs of prohibitions that made an older model comply are followed to the letter by a newer one, which then overdoes them. That kind is the job of `/doctor prompt-audit`, which ships with Claude Code (v2.1.283 and later).
+A checkup compares rules with the harness's system prompt. Rule files also go stale in a second way: their wording was written for an older model. The capitalized emphasis, step-by-step scripts and runs of prohibitions added to make an older model comply are followed to the letter by a newer one, which then overdoes them. That kind is the job of `/doctor prompt-audit`, which ships with Claude Code (v2.1.283 and later).
 
 - **What it reads**: CLAUDE.md, CLAUDE.local.md and AGENTS.md, plus the rules, skills, commands, subagents and output styles under `.claude/` and `~/.claude/`. It looks for outdated wording and for instructions that contradict each other, judged against the model the session is running on. To audit one place, pass its path: `/doctor prompt-audit .claude/skills/deploy`.
-- **What you get**: a list of findings, each with its location, the text and the reason, and a proposed edit for each. Nothing changes until you approve.
-- **When to run it**: after a checkup, and as needed. The checkup first removes what is stale or duplicated, so prompt-audit reads the final text and returns a shorter list. It is worth a run after a model change or after installing a batch of new skills; it reads the whole configuration, so there is no need to run it every time.
+- **What you get**: a list of findings, each with its location, the text and the reason, and a proposed diff for the ones it would change. It edits no file unless you ask it to.
+- **When to run it**: as needed, once a checkup is done. Deal with stale and duplicated rules in the checkup first, so prompt-audit reads the final text; its list is usually shorter too. It is worth a run after a model change or after installing a batch of new skills. With the default scope it reads every file listed above, so there is no need to run it after every checkup.
 
 `/doctor` with no argument is something else: it checks the installation, extensions, permissions and other setup.
 
