@@ -39,6 +39,16 @@ agent 按六类列候选：
 
 每条候选附位置、原文、理由和建议改法。你逐条点头它才改，说「全部」就全改。体检只删、只缩、只挪，不新增规则。`project` 范围的体检一结束，不管你点头了几条，skill 都把当天日期和当前 Claude Code 版本写进 `~/.claude/workflow-checkup.json` 的 `last_checkup` 和 `last_version`。
 
+## 体检之后：`/doctor prompt-audit`
+
+体检对照的是 harness 的系统提示。规则文件还有另一种过期：写法是对着旧模型写的。为了让旧模型听话加上的大写强调、逐步脚本、成串的禁令，新模型会照字面执行，结果用力过猛。这一类交给 Claude Code 自带的 `/doctor prompt-audit`（v2.1.283 起）。
+
+- **查什么**：CLAUDE.md、CLAUDE.local.md、AGENTS.md，以及 `.claude/` 和 `~/.claude/` 下的 rules、skills、commands、subagents、output styles。它对照当前会话用的模型，找过时的写法和互相矛盾的指令。只想查一处就带上路径：`/doctor prompt-audit .claude/skills/deploy`。
+- **给什么**：一份清单，每条带位置、原文和理由；它认为该改的那些，另附一份建议的 diff。你没让它改，它就不动文件。
+- **什么时候跑**：建议体检完再按需跑。先在体检里把过期和重复的规则处理掉，prompt-audit 读到的就是定稿，清单通常也更短。换了模型、或装了一批新的 skill 之后值得跑一次；默认范围下它要通读上面列的全部文件，平时不必每次体检后都跑。
+
+不带参数的 `/doctor` 是另一件事：检查安装、扩展、权限这类环境设置。
+
 ## 装进你仓里的是什么
 
 - skill `rules-checkup`，装在你选的 skills 目录。
