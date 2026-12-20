@@ -14,7 +14,7 @@
 
 ## 它做什么，不做什么
 
-- **规则副本。** `.workflow.lock` 的 `agents` 里同时有 `claude-code` 和 `antigravity` 时，`.claude/rules/` 下每个 `.md` 在 `.agents/rules/` 生成一份同名文件：`paths:` 变成 `trigger: glob` 加 `globs:`，没有 `paths:` 的变成 `trigger: always_on`，`description` 取正文的第一个标题，正文原样。`*.{ts,tsx}` 这种花括号写法展开成几个 glob。Antigravity 只读一层目录，所以子目录里的规则拍平：`frontend/react.md` 的副本是 `frontend-react.md`。副本开头有一行注释，写明源文件。
+- **规则副本。** `.workflow.lock` 的 `agents` 里同时有 `claude-code` 和 `antigravity` 时，`.claude/rules/` 下每个 `.md` 在 `.agents/rules/` 生成一份同名文件：有 `paths:` 的变成 `trigger: model_decision`，`description` 是正文的第一个标题加上「适用于哪些路径」；没有 `paths:` 的变成 `trigger: always_on`；正文原样。Antigravity 平时只看到这一行描述，处理到对应的文件时自己打开规则。不用 `trigger: glob`，是因为 Antigravity CLI 实测不会载入这种规则。Antigravity 只读一层目录，所以子目录里的规则拍平：`frontend/react.md` 的副本是 `frontend-react.md`。副本开头有一行注释，写明源文件。
 - **源文件删了，副本跟着删。** 只删注释里写的源文件就是它自己那一份的文件。源文件的 `paths:` 改成读不出来的写法时，旧副本同样删掉，免得旧规则继续生效。
 - **skills 链接。** skills 装在项目级、所用的 agent 读的目录又不一样时，真目录只有一个，另一个目录是指向它的相对符号链接。缺了就补上。
 - **不动你自己写的东西。** `.agents/rules/` 里没有那行注释的文件是你自己的规则，同名也不覆盖，只提示一行。两个 skills 目录都是真目录、或链接指向别处时，同样只提示。`paths:` 读不出来的规则不生成副本并提示：丢了范围照样生成，它会在每次会话里都载入。

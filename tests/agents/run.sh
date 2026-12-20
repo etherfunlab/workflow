@@ -18,10 +18,10 @@ gen='<!-- Generated from .claude/rules/%s by agents-sync.sh. Edit that file, not
 # --- rule copies -------------------------------------------------------------
 fresh; lockfile "$both"
 printf -- '---\npaths:\n  - "**/*.md"\n  - "docs/**"\n---\n\n# Writing rules\n\nBody line 正文。\n' > "$repo/.claude/rules/writing.md"
-{ printf -- '---\ntrigger: glob\nglobs: "**/*.md, docs/**"\ndescription: "Writing rules"\n---\n'
+{ printf -- '---\ntrigger: model_decision\ndescription: "Writing rules. Apply when working with files that match: **/*.md, docs/**"\n---\n\n'
   printf "$gen\n" writing.md; printf '\n# Writing rules\n\nBody line 正文。\n'; } > "$tmp/want.md"
 out=$(run)
-t_true "block-list paths become a glob rule, byte for byte" cmp -s "$tmp/want.md" "$repo/.agents/rules/writing.md"
+t_true "block-list paths become a model_decision rule, byte for byte" cmp -s "$tmp/want.md" "$repo/.agents/rules/writing.md"
 t_out "the write is reported" '^\[agents\] wrote \.agents/rules/writing\.md$' printf '%s\n' "$out"
 cp "$repo/.agents/rules/writing.md" "$tmp/first.md"
 t_out "second run prints nothing" '^$' run
@@ -34,16 +34,15 @@ printf -- '---\npaths: ["a/**", "b/**"]\n---\n# Inline\n' > "$repo/.claude/rules
 printf -- '---\npaths:\n  - "*.{ts,tsx}"\n---\n# Braces\n' > "$repo/.claude/rules/braces.md"
 out=$(run)
 t_out "no frontmatter becomes always_on" '^trigger: always_on$' cat "$repo/.agents/rules/always.md"
-t_no_out "always_on has no globs line" '^globs:' cat "$repo/.agents/rules/always.md"
+t_no_out "always_on names no paths" 'globs:|that match' cat "$repo/.agents/rules/always.md"
 t_out "description comes from the # title" '^description: "Always here"$' cat "$repo/.agents/rules/always.md"
 t_out "no title: description is the file stem" '^description: "untitled"$' cat "$repo/.agents/rules/untitled.md"
-t_out "scalar paths convert" '^globs: "src/\*\*"$' cat "$repo/.agents/rules/scalar.md"
-t_out "inline-list paths convert" '^globs: "a/\*\*, b/\*\*"$' cat "$repo/.agents/rules/inline.md"
-t_out "brace alternation is expanded" '^globs: "\*\.ts, \*\.tsx"$' cat "$repo/.agents/rules/braces.md"
-printf -- '---\npaths:\n  - "x{a,b"\n---\n# Odd\n' > "$repo/.claude/rules/odd.md"; out=$(run)
-t_true "a glob that keeps a comma writes no copy" test ! -e "$repo/.agents/rules/odd.md"
-t_out "a glob that keeps a comma is reported" 'odd\.md: a glob with a comma cannot be written in globs' printf '%s\n' "$out"
-rm "$repo/.claude/rules/odd.md"
+t_out "scalar paths convert" 'that match: src/\*\*"$' cat "$repo/.agents/rules/scalar.md"
+t_out "inline-list paths convert" 'that match: a/\*\*, b/\*\*"$' cat "$repo/.agents/rules/inline.md"
+t_out "a brace glob is kept as written" 'that match: \*\.\{ts,tsx\}"$' cat "$repo/.agents/rules/braces.md"
+t_out "a scoped rule is a model_decision rule" '^trigger: model_decision$' cat "$repo/.agents/rules/braces.md"
+t_no_out "no copy uses the glob trigger" 'trigger: glob|^globs:' cat "$repo"/.agents/rules/*.md
+t_out "the generated line follows one blank line after the frontmatter" '\n---\n\n<!-- Generated from' cat "$repo/.agents/rules/braces.md"
 
 rm "$repo/.claude/rules/writing.md"; out=$(run)
 t_true "copy of a deleted source is removed" test ! -e "$repo/.agents/rules/writing.md"
@@ -194,7 +193,7 @@ t_true "module manifest lints" python3 "$root/tests/lint_modules.py"
 # --- frontmatter shapes ------------------------------------------------------
 fresh; lockfile "$both"
 src() { printf -- "$2" > "$repo/.claude/rules/$1.md"; }
-globs() { grep '^globs:' "$repo/.agents/rules/$1.md" 2>/dev/null; }
+globs() { grep '^description:' "$repo/.agents/rules/$1.md" 2>/dev/null; }
 src unindented '---\npaths:\n- "a/**"\n- "b/**"\n---\n# T\n'
 src gaps '---\npaths:\n  # first\n  - "a/**"\n\n  - "b/**"\n---\n# T\n'
 src crlf '---\r\npaths:\r\n  - "a/**"\r\n---\r\n# CRLF title\r\n\r\nbody\r\n'
@@ -211,22 +210,22 @@ src escapes '---\npaths:\n  - '"'"'src/\\[id\\]/**'"'"'\n---\n# T\n'
 src fence '---\npaths:\n  - "a/**"\n---\n```sh\n# not a title\n```\n\n# Real title\n'
 src empty '---\npaths: []\n---\n# T\n'
 out=$(run)
-t_out "unindented block list" '^globs: "a/\*\*, b/\*\*"$' globs unindented
-t_out "comment and blank lines inside a block list" '^globs: "a/\*\*, b/\*\*"$' globs gaps
-t_out "CRLF source keeps its scope" '^globs: "a/\*\*"$' globs crlf
+t_out "unindented block list" 'that match: a/\*\*, b/\*\*"$' globs unindented
+t_out "comment and blank lines inside a block list" 'that match: a/\*\*, b/\*\*"$' globs gaps
+t_out "CRLF source keeps its scope" 'that match: a/\*\*"$' globs crlf
 t_no_out "CRLF source: no carriage return in the copy" '\r' cat "$repo/.agents/rules/crlf.md"
 t_no_out "CRLF source: its frontmatter is not left in the body" '^paths:' cat "$repo/.agents/rules/crlf.md"
-t_out "BOM source keeps its scope" '^globs: "a/\*\*"$' globs bom
-t_out "comment after the paths key" '^globs: "docs/\*\*"$' globs keycomment
-t_out "comment after a scalar" '^globs: "src/\*\*"$' globs scalarcomment
-t_out "comment after a list item" '^globs: "a/\*\*, b/\*\*"$' globs itemcomment
-t_out "comment after an inline list" '^globs: "a/\*\*, b/\*\*"$' globs flowcomment
-t_out "inline list over several lines" '^globs: "a/\*\*, b/\*\*"$' globs flowlines
-t_out "braces inside an inline list" '^globs: "src/\*\.ts, src/\*\.tsx"$' globs flowbrace
-t_out "comma-separated scalar" '^globs: "src/\*\*/\*\.ts, lib/\*\*/\*\.ts"$' globs commascalar
-t_out "quoted paths key" '^globs: "src/\*\*"$' globs quotedkey
-t_out "backslashes are escaped for YAML" '^globs: "src/\\\\\[id\\\\\]/\*\*"$' globs escapes
-t_out "a heading inside a code fence is not the description" '^description: "Real title"$' cat "$repo/.agents/rules/fence.md"
+t_out "BOM source keeps its scope" 'that match: a/\*\*"$' globs bom
+t_out "comment after the paths key" 'that match: docs/\*\*"$' globs keycomment
+t_out "comment after a scalar" 'that match: src/\*\*"$' globs scalarcomment
+t_out "comment after a list item" 'that match: a/\*\*, b/\*\*"$' globs itemcomment
+t_out "comment after an inline list" 'that match: a/\*\*, b/\*\*"$' globs flowcomment
+t_out "inline list over several lines" 'that match: a/\*\*, b/\*\*"$' globs flowlines
+t_out "braces inside an inline list" 'that match: src/\*\.\{ts,tsx\}"$' globs flowbrace
+t_out "comma-separated scalar" 'that match: src/\*\*/\*\.ts, lib/\*\*/\*\.ts"$' globs commascalar
+t_out "quoted paths key" 'that match: src/\*\*"$' globs quotedkey
+t_out "backslashes are escaped for YAML" 'that match: src/\\\\\[id\\\\\]/\*\*"$' globs escapes
+t_out "a heading inside a code fence is not the description" '^description: "Real title\. Apply' cat "$repo/.agents/rules/fence.md"
 t_true "an empty paths list writes no copy" test ! -e "$repo/.agents/rules/empty.md"
 t_out "an empty paths list is reported" 'empty\.md: could not read its paths' printf '%s\n' "$out"
 t_no_out "no scoped source became always_on" 'always_on' cat "$repo"/.agents/rules/*.md

@@ -29,7 +29,7 @@ Beyond the sentence level, the module ships a `WRITING.md` installed at the repo
 ## What gets installed
 
 - Claude Code: `.claude/rules/writing.md` with `paths: ["**/*.md"]`, loaded only when Markdown is read or written.
-- Antigravity: `.agents/rules/writing.md` with `trigger: glob` and `globs` `**/*.md`.
+- Antigravity: `.agents/rules/writing.md` with `trigger: model_decision` and a description that names `**/*.md`.
 - When Codex or DeepSeek Harness is chosen, or Grok without Claude Code: a section in the main rule file instead, "When editing `**/*.md`", and no rule file.
 - Every agent: `WRITING.md` at the repo root, read before drafting a whole document.
 

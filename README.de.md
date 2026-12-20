@@ -25,7 +25,7 @@ Der Agent fragt zuerst, welche Agenten im Repo arbeiten, und installiert für al
 |---|---|---|---|---|---|---|
 | Claude Code | CLAUDE.md, die die AGENTS.md importiert | `.claude/rules/` | `.claude/skills/` | ja | liest sie direkt | verifiziert |
 | Codex | AGENTS.md | ein Abschnitt in der AGENTS.md | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | verifiziert |
-| Antigravity | AGENTS.md; liest auch GEMINI.md | `.agents/rules/` | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | nach der offiziellen Dokumentation umgesetzt, noch nicht auf einer echten Maschine verifiziert |
+| Antigravity | AGENTS.md; liest auch GEMINI.md | `.agents/rules/`, vom Modell anhand einer Beschreibung geöffnet | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | auf einer echten Maschine verifiziert (CLI 1.6.1) |
 | Grok | AGENTS.md; liest auch CLAUDE.md | ein Abschnitt in der AGENTS.md; neben Claude Code liest es `.claude/rules/` und lädt in jeder Sitzung alles | `.agents/skills/`; liest auch `.claude/skills/` | führt die Hooks von Claude Code aus | in die AGENTS.md des Repos gemergt | Ladeverhalten auf einer echten Maschine verifiziert |
 | DeepSeek Harness | AGENTS.md; liest auch CLAUDE.md | ein Abschnitt in der AGENTS.md | `.agents/skills/` | nein | in die AGENTS.md des Repos gemergt | nach der offiziellen Dokumentation umgesetzt, noch nicht auf einer echten Maschine verifiziert |
 

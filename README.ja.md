@@ -27,7 +27,7 @@ https://github.com/etherfunlab/workflow を読んで、ADOPT.md に従って私�
 |---|---|---|---|---|---|---|
 | Claude Code | CLAUDE.md が AGENTS.md を取り込む | `.claude/rules/` | `.claude/skills/` | あり | 直接読む | 検証済み |
 | Codex | AGENTS.md | AGENTS.md の一節として書く | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 検証済み |
-| Antigravity | AGENTS.md。GEMINI.md も読む | `.agents/rules/` | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 公式文書に基づく実装で、実機では未検証 |
+| Antigravity | AGENTS.md。GEMINI.md も読む | `.agents/rules/`。説明を見た model が読むかを判断する | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 実機で検証済み（CLI 1.6.1） |
 | Grok | AGENTS.md。CLAUDE.md も読む | AGENTS.md の一節として書く。Claude Code と併用するときは `.claude/rules/` を読み、毎回すべて読み込む | `.agents/skills/`。`.claude/skills/` も読む | Claude Code の hook を実行する | repo 内の AGENTS.md に取り込む | 読み込みの挙動は実機で検証済み |
 | DeepSeek Harness | AGENTS.md。CLAUDE.md も読む | AGENTS.md の一節として書く | `.agents/skills/` | なし | repo 内の AGENTS.md に取り込む | 公式文書に基づく実装で、実機では未検証 |
 
