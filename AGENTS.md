@@ -2,7 +2,7 @@
 
 ## If a user handed you this repo
 
-Follow [ADOPT.md](ADOPT.md) to wire it into their project. Do not copy this file into their project.
+Follow [ADOPT.md](ADOPT.md) to wire it into their project. When they asked to bring Antigravity into a project that Claude Code already works in, follow [AGY.md](AGY.md) instead. Do not copy this file into their project.
 
 ## If you are maintaining this repo
 
