@@ -30,4 +30,9 @@ t_out "LOCALE.md lists AGY.md" '`ADOPT\.md`, `AGY\.md`' cat "$root/LOCALE.md"
 t_out "AGENTS.md points at AGY.md" 'AGY\.md' cat "$root/AGENTS.md"
 t_out "ADOPT.md hands the agy key to AGY.md" '`agy`.*AGY\.md §4' cat "$root/ADOPT.md"
 
+for r in README.md README.ja.md README.de.md; do
+  t_out "$r links AGY.md" '\[AGY\.md\]\(AGY\.md\)' cat "$root/$r"
+done
+t_out "README.md links AGY.md in both languages" '(?s)\[AGY\.md\]\(AGY\.md\).*\[AGY\.md\]\(AGY\.md\)' cat "$root/README.md"
+
 t_done agy

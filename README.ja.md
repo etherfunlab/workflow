@@ -33,6 +33,14 @@ https://github.com/etherfunlab/workflow を読んで、ADOPT.md に従って私�
 
 複数の agent が同じ repo で作業する場合、skills の実体は一か所だけに置き、ほかの directory はそこへの link になります。path 別の規則は、その規則 file を読めない agent が一つでもあれば、まとめて AGENTS.md の一節として書きます。
 
+これまで Claude Code だけが作業してきた repo を初めて Antigravity で開く場合は、代わりに次の一文を送ってください：
+
+```
+https://github.com/etherfunlab/workflow を読んで、AGY.md に従って Antigravity を私の project に組み込んでください。
+```
+
+[AGY.md](AGY.md) は file の配置を ADOPT.md に任せ、Antigravity だけが読み込む規則を一つ追加します。project の規則や skill に書かれた Claude の model 階級（opus、haiku など）を、指定の Gemini model に読み替える規則です。この規則がないと、Antigravity は subagent を起動するとき `pro` や `flash` といった総称しか選びません。
+
 ## 能動的な雑音低減
 
 多くの素人 vibe coder には、ある能力が欠けています。能動的な雑音低減、熱力学のたとえで言えば entropy を減らす力です。AI の出力を正す判断力がないまま、agent に一つの作業を延々と走らせ続ければ、context はいずれ雑音に埋もれます。
