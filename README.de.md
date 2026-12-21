@@ -37,7 +37,7 @@ Arbeitet Claude Code schon im Projekt und öffnest du es zum ersten Mal in Antig
 Lies https://github.com/etherfunlab/workflow und binde Antigravity nach AGY.md in mein Projekt ein.
 ```
 
-Die [AGY.md](AGY.md) überlässt die Dateiablage der ADOPT.md und fügt eine Regel hinzu, die nur Antigravity lädt: Sie übersetzt die Claude-Modellstufen, die in den Regeln und Skills des Projekts genannt werden (opus, haiku und so weiter), in benannte Gemini-Modelle. Ohne diese Regel startet Antigravity Subagenten nur mit allgemeinen Angaben wie `pro` und `flash`.
+Die [AGY.md](AGY.md) überlässt die Dateiablage der ADOPT.md und fügt eine Regel hinzu, die nur Antigravity lädt: Sie übersetzt die Claude-Modellstufen, die in den Regeln und Skills des Projekts genannt werden (opus, haiku und so weiter), in benannte Gemini-Modelle. Ohne diese Regel macht Antigravity aus diesen Stufen allgemeine Angaben wie `pro` und `flash`.
 
 ## Aktive Rauschunterdrückung
 

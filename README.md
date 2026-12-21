@@ -60,7 +60,7 @@
 读 https://github.com/etherfunlab/workflow，按 AGY.md 把 Antigravity 接进我的项目。
 ```
 
-[AGY.md](AGY.md) 把文件怎么摆交给 ADOPT.md，另外装一条只有 Antigravity 载入的规则：项目的规则和 skills 里写的 Claude 模型档位（opus、haiku 等），由它换成指定的 Gemini 型号。不装这条规则，Antigravity 起 subagent 时只会选 `pro`、`flash` 这类泛称。
+[AGY.md](AGY.md) 把文件怎么摆交给 ADOPT.md，另外装一条只有 Antigravity 载入的规则：项目的规则和 skills 里写的 Claude 模型档位（opus、haiku 等），由它换成指定的 Gemini 型号。不装这条规则，这些档位到了 Antigravity 手里会变成 `pro`、`flash` 这类泛称。
 
 ## How to use
 
@@ -93,7 +93,7 @@ When Claude Code already works in the project and you are opening it in Antigrav
 Read https://github.com/etherfunlab/workflow and bring Antigravity into my project by following AGY.md.
 ```
 
-[AGY.md](AGY.md) leaves the file layout to ADOPT.md and adds one rule that only Antigravity loads: it turns the Claude model tiers named in the project's rules and skills (opus, haiku and so on) into named Gemini models. Without that rule, Antigravity starts subagents on generic choices such as `pro` and `flash`.
+[AGY.md](AGY.md) leaves the file layout to ADOPT.md and adds one rule that only Antigravity loads: it turns the Claude model tiers named in the project's rules and skills (opus, haiku and so on) into named Gemini models. Without that rule, Antigravity turns those tiers into generic choices such as `pro` and `flash`.
 
 ## Active noise reduction
 

@@ -15,7 +15,8 @@
 
 - `agy models` 列出四个 Gemini 家族与两个 Orchestrator：Neon（low / medium / high / xhigh）、Carbon（low / medium / high）、Helium（同 Neon）、Hydrogen（同 Neon）、Orchestrator (Neon)、Orchestrator (Carbon)。`--model` 的值形如 `gemini-4-carbon-high`、`gemini-4-neon-xhigh`、`gemini-helium-low`。
 - `invoke_subagent` 的 `Model` 参数是枚举：`inherit`、`flash_lite`、`flash`、`pro`，以及上面每个型号的显示名（`Gemini Carbon (High)` 这种写法）。工具说明写明后者仅在用户明确要求时使用，默认 `inherit`。没有单独的 effort 参数，effort 编在型号名里。
-- 手写的 `.agents/rules/*.md`，frontmatter `trigger: always_on`，在 `agy -p` 里不读文件即可见。
+- 手写的 `.agents/rules/*.md`，frontmatter `trigger: always_on`，在 `agy -p` 里不读文件即可见；AGENTS.md 同样可见，CLAUDE.md 不可见。
+- 规则装进草稿仓后新开会话提问：opus subagent 答 `Gemini Neon (High)`，fable 加 max 答 `Gemini Carbon (High)`，haiku 与 sonnet 加 low 都答 `Gemini Helium (Low)`，不指名答 `inherit`；点名 `.claude/agents/` 里的 subagent 时先读定义再用 `self`；Helium 被拒时答 `inherit`，Neon 被拒时答 `Gemini Helium (High)`；内联 skill 不另起 subagent。
 - `.claude/agents/*.md` 的 subagent 定义 agy 看不到；它的 subagent 类型只有内置的 `self`、`research`、`image-generator`。
 - Google 的选型文档：Carbon「long-horizon asynchronous work and deep verification」，默认 effort medium，是 Neon 在 high / xhigh 卡住时的升级去处；Neon「complex, interactive software engineering」，默认 high；Helium「intelligence with speed and efficiency for high-volume workloads」，默认 high；迁移表写明 `gemini-4-hydrogen` → `gemini-helium`，两者同价。
 
@@ -41,10 +42,10 @@
 
 英文，agent 读，与 `ADOPT.md` 并列在仓根。四节：
 
-1. **Layout。** 目标仓有 `.workflow.lock` → 按 ADOPT.md §7 更新，agents 名单加上 `antigravity`；没有 → 按 ADOPT.md §1–§6 当作已有项目接入，agents 选 `claude-code` 与 `antigravity`，模块可以一个都不选。本节只写这两条分流，不复述 ADOPT 的规则。
-2. **Model tiers。** 一个代码块，内容就是要写进目标仓 `.agents/rules/model-tiers.md` 的全文（见下）。这个文件进 ADOPT §3 的改动清单，用户点头后才写。它没有「生成自某源文件」的那行注释，所以 `agents-sync.sh` 把它当手写规则，不碰。有 lock 时记在 `modules.agy.files` 下。
-3. **What Antigravity does not get。** 报告给用户、逐项点名目标仓里实际存在的东西：`.claude/settings.json` 里的 hooks 不执行；仓根以上的 CLAUDE.md 不读；`.claude/agents/*.md` 的 subagent 定义看不到，其中写的 `model:` 也就无从生效。只报告，不转换。
-4. **Update。** 再次交给 agy 且 `.agents/rules/model-tiers.md` 已存在时：与本文件的代码块比较，有差异就列出来，用户点头再替换；另外执行 `agy models`，把目录里有而表里没有的家族名报给用户。
+1. **Layout。** 四种情况取第一个符合的：没有 CLAUDE.md 也没有 `.claude/` → 本文件不适用，直接走 ADOPT；lock 里已有 `agy` 键 → 去 Update 一节；有 lock 而无此键 → 按 ADOPT.md §7 更新，agents 名单加上 `antigravity`；没有 lock → 按 ADOPT.md §1–§6 当作已有项目接入，`claude-code` 与 `antigravity` 预先选上，仍要问有没有别的 agent，模块可以一个都不选。本节只写分流，不复述 ADOPT 的规则。
+2. **Model tiers。** 一个代码块，内容就是要写进目标仓 `.agents/rules/model-tiers.md` 的全文（见下）。这个文件进 ADOPT §3 的改动清单，用户点头后才写。它没有「生成自某源文件」的那行注释，所以 `agents-sync.sh` 把它当手写规则，不碰。目标仓已有同名文件且内容不同时，列出差异，用户点头才替换。记在 lock 的 `modules.agy.files` 下；布局写出而不属于任何模块或模板的文件（例如为接收 CLAUDE.md 里的规则而新建的 AGENTS.md）记在同一个列表里。
+3. **What Antigravity does not get。** 报告给用户、逐项点名目标仓里实际存在的东西：`.claude/settings.json` 里的 hooks 不执行；仓根以上的 CLAUDE.md 不读；`.claude/agents/*.md` 的 subagent 定义不在它的类型列表里，档位规则让它在规则或 skill 点名某个 subagent 时去读那份定义，prompt 与 `model:` 因此带得过去，`tools:` 列表不受约束。只报告，不转换。
+4. **Update。** lock 里有 `agy` 键时：对 `AGY.md` 做 `<commit>..HEAD` 的 diff，规则块上游没变就不动目标仓的文件（用户自己的改动原样保留），变了就讲清楚改了什么，用户点头后按意思合并；用户拒绝时给这个键记自己的 `commit`。装了 `agy` 的机器上另外执行 `agy models`，把目录里有而规则块没提到的 Gemini 家族、表里有而目录里已经没有的型号报给用户；没装就说明这一步跳过。
 
 规则载入发生在会话开始时，执行 `AGY.md` 的那个会话自己验不了。报告末尾给用户一行可以直接跑的命令：新开一次 `agy -p`，问它「opus subagent 该填哪个 `Model` 值」，答 `Gemini Neon (High)` 即为载入。
 
@@ -63,6 +64,9 @@
 
 - 同时指名了 effort 的，换成同名的那一级；`max` 换成 XHigh；Carbon 没有 XHigh，`xhigh` 与 `max` 都换成 High。
 - 没指名档位或写 `inherit` 的，传 `inherit`。
+- 档位是给主会话里的工作指名的（例如内联执行的 skill 写了 `model:`），换不了正在跑的会话的模型：照当前模型做下去，不为换模型另起 subagent。
+- 型号不在 `Model` 列表里，或者 `invoke_subagent` 以套餐或组织策略为由拒绝：换成往下第一个属于别的家族的那一行，没有就传 `inherit`，并告诉用户实际用的型号。
+- 规则或 skill 点名的 subagent 不在 agy 自己的类型里、而 `.claude/agents/<name>.md` 存在时：读它，`model:` 给出档位，正文是那个 subagent 的工作依据；起一个 `self` subagent，把正文放在 prompt 开头，型号查表。
 - Hydrogen 是 Helium 的前代，同价，不选。Orchestrator 是 planner 加 executor 的组合，不对应任何单一档位，只在用户点名时用。
 
 三处是我定的，可以改：
@@ -75,16 +79,11 @@
 
 - `LOCALE.md` §2：英文专用文件的清单加上 `AGY.md`。
 - `AGENTS.md`「If a user handed you this repo」：加一句，用户要把 Antigravity 接进 Claude Code 项目时按 `AGY.md`。
-- `ADOPT.md` §7：加一句，lock 里的 `agy` 键按 `AGY.md` 的 Update 一节处理，不走模块 diff。
+- `ADOPT.md` §7：lock 里的 `agy` 键不是模块，diff 的路径是 `AGY.md`，怎么处理见 `AGY.md` 的 Update 一节；agents 名单变了之后需要规则副本或 skills 链接而 lock 里没有 `agents` 模块的，补上。
+- `ADOPT.md` §4、§5：目标仓已有的项目级 skills 同样建链接，没有模块装 skill 时也建，并为此写 `skills_scope: project`。同步脚本只在这个键是 `project` 时维护链接；少了这一条，自带 `.claude/skills/` 而不选 skill 模块的仓，agy 一个 skill 都读不到。
 - README 的 agent 表之后加一行入口和那句交给 agy 的话。先改中文，同一个 commit 里到英文、日文，德文由英文译。
-- 测试：`AGY.md` 里对 `ADOPT.md §N` 的引用要能解析到真实的节；代码块里的规则文件 frontmatter 是 `trigger: always_on`。并入现有的 `tests/` 套件。
+- 测试：`tests/agy/run.sh`。`AGY.md` 里对 `ADOPT.md §N` 的引用要能解析到真实的节；代码块里的规则文件 frontmatter 是 `trigger: always_on`；表的四行与各条规则的关键措辞逐项钉住。
 
-## 收尾
+## 审稿
 
-分支 → PR → agy 以 `gemini-4-carbon-high` 审 diff（对照 `agy models` 与它自己的 `invoke_subagent` 枚举核表）→ 改 → squash merge。本仓关于 agy 的内容不走 codex。
-
-## 留给实现的
-
-- `AGY.md` 各节的具体措辞，与 ADOPT 的语气对齐。
-- 引用解析的测试放进哪个现有套件，还是新开 `tests/agy/`。
-- README 入口那一行在四个语言版本里的措辞。
+agy 以 `gemini-4-carbon-high` 审 diff，对照 `agy models` 与它自己的 `invoke_subagent` 枚举核表。本仓关于 agy 的内容不走 codex。
