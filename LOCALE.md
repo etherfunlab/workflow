@@ -20,6 +20,6 @@ READMEs are for people. They are written in Chinese; every other language is a t
 
 ## 2. Agent-facing files: English only
 
-`AGENTS.md`, `ADOPT.md`, this file, `module.json`, and everything under `agent/`, `setup/`, `templates/` and `tests/` apart from the READMEs of §1 are written in English, and English is their only version. Trigger phrases and quoted example words inside them stay in their own language.
+`AGENTS.md`, `ADOPT.md`, `AGY.md`, this file, `module.json`, and everything under `agent/`, `setup/`, `templates/` and `tests/` apart from the READMEs of §1 are written in English, and English is their only version. Trigger phrases and quoted example words inside them stay in their own language.
 
-A user who adopts this repo in Chinese gets the rule text translated at install time (ADOPT.md §4); that translation lives in their repo, not here.
+A user who adopts this repo in Chinese gets the rule text translated at install time (ADOPT.md §4); that translation lives in their repo, not here. The rule block in `AGY.md` is the exception: it is installed in English.

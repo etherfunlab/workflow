@@ -31,6 +31,14 @@ Der Agent fragt zuerst, welche Agenten im Repo arbeiten, und installiert für al
 
 Teilen sich mehrere Agenten ein Repo, liegen die Skills nur einmal vor, und die übrigen Verzeichnisse sind Links auf diese Kopie; eine Pfadregel wird zu einem Abschnitt in der AGENTS.md, sobald einer der Agenten die Regeldateien nicht lesen kann.
 
+Arbeitet Claude Code schon im Projekt und öffnest du es zum ersten Mal in Antigravity, schicke stattdessen diesen Satz:
+
+```
+Lies https://github.com/etherfunlab/workflow und binde Antigravity nach AGY.md in mein Projekt ein.
+```
+
+Die [AGY.md](AGY.md) überlässt die Dateiablage der ADOPT.md und fügt eine Regel hinzu, die nur Antigravity lädt: Sie übersetzt die Claude-Modellstufen, die in den Regeln und Skills des Projekts genannt werden (opus, haiku und so weiter), in benannte Gemini-Modelle. Ohne diese Regel macht Antigravity aus diesen Stufen allgemeine Angaben wie `pro` und `flash`.
+
 ## Aktive Rauschunterdrückung
 
 Vielen fachfremden Vibe Codern fehlt eine Fähigkeit: aktive Rauschunterdrückung. In der Sprache der Thermodynamik heißt das: Entropie senken. Wenn dir das Urteilsvermögen fehlt, um die KI-Ausgabe zu korrigieren, und du einen Agenten an einer Aufgabe weiterlaufen lässt, versinkt der Kontext früher oder später im Rauschen.

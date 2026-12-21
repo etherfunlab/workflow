@@ -54,6 +54,14 @@
 
 几种 agent 同用一个仓时，skills 只存一份，其余目录是指向它的链接；按路径生效的规则只要有一种 agent 读不到那些规则文件，就统一写成 AGENTS.md 的一节。
 
+仓里一直是 Claude Code 在干活、第一次要用 Antigravity 打开的，改发这一句：
+
+```
+读 https://github.com/etherfunlab/workflow，按 AGY.md 把 Antigravity 接进我的项目。
+```
+
+[AGY.md](AGY.md) 把文件怎么摆交给 ADOPT.md，另外装一条只有 Antigravity 载入的规则：项目的规则和 skills 里写的 Claude 模型档位（opus、haiku 等），由它换成指定的 Gemini 型号。不装这条规则，这些档位到了 Antigravity 手里会变成 `pro`、`flash` 这类泛称。
+
 ## How to use
 
 Send your agent this:
@@ -78,6 +86,14 @@ The agent first asks which agents work in the repository and installs for all of
 | DeepSeek Harness | AGENTS.md; also reads CLAUDE.md | a section in AGENTS.md | `.agents/skills/` | no | merged into the repo's AGENTS.md | implemented from the official documentation, not yet verified on a real machine |
 
 When several agents share a repository, skills are stored once and the other directories are links to that copy; a path-scoped rule becomes a section in AGENTS.md as soon as one of the agents cannot read the rule files.
+
+When Claude Code already works in the project and you are opening it in Antigravity for the first time, send this instead:
+
+```
+Read https://github.com/etherfunlab/workflow and bring Antigravity into my project by following AGY.md.
+```
+
+[AGY.md](AGY.md) leaves the file layout to ADOPT.md and adds one rule that only Antigravity loads: it turns the Claude model tiers named in the project's rules and skills (opus, haiku and so on) into named Gemini models. Without that rule, Antigravity turns those tiers into generic choices such as `pro` and `flash`.
 
 ## Active noise reduction
 
